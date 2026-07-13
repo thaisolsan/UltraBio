@@ -5,8 +5,19 @@ import { ExternalLink, MessageCircle, Sparkles } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { cn } from "@/lib/utils"
-import type { Account, BioBlock, CatalogItem, NicheQuestion } from "@/lib/types"
+import { cn, isSafeUrl } from "@/lib/utils"
+import type { BioBlock, CatalogItem, NicheQuestion } from "@/lib/types"
+
+/** Public visitors can only ever see these columns of `accounts` — the
+ * anon role's column privileges are restricted at the database level
+ * (see migration fix_cross_tenant_data_leak), so selecting anything
+ * else here would fail. */
+interface PublicAccount {
+  id: string
+  nome_negocio: string | null
+  subdominio: string | null
+  niche_id: string | null
+}
 
 function recommendItem(
   items: CatalogItem[],
@@ -58,11 +69,12 @@ function BlockRenderer({ block }: { block: BioBlock }) {
         </div>
       )
     case "link":
+      if (!isSafeUrl(block.conteudo.url ?? "")) return null
       return (
         <a
           href={block.conteudo.url}
           target="_blank"
-          rel="noreferrer"
+          rel="noreferrer noopener"
           className="flex items-center justify-between rounded-2xl border border-neutral-800 bg-neutral-900 p-4 text-white transition-colors hover:border-pink-500"
         >
           {block.conteudo.titulo}
@@ -70,6 +82,7 @@ function BlockRenderer({ block }: { block: BioBlock }) {
         </a>
       )
     case "imagem":
+      if (!isSafeUrl(block.conteudo.url ?? "")) return null
       return (
         <img
           src={block.conteudo.url}
@@ -78,12 +91,15 @@ function BlockRenderer({ block }: { block: BioBlock }) {
         />
       )
     case "video":
+      if (!isSafeUrl(block.conteudo.url ?? "")) return null
       return (
         <div className="aspect-video overflow-hidden rounded-2xl border border-neutral-800">
           <iframe
             src={block.conteudo.url}
             className="h-full w-full"
             allowFullScreen
+            sandbox="allow-scripts allow-same-origin allow-presentation"
+            referrerPolicy="no-referrer"
           />
         </div>
       )
@@ -94,7 +110,7 @@ function BlockRenderer({ block }: { block: BioBlock }) {
 
 export default function Bio() {
   const { subdominio } = useParams()
-  const [account, setAccount] = useState<Account | null>(null)
+  const [account, setAccount] = useState<PublicAccount | null>(null)
   const [blocks, setBlocks] = useState<BioBlock[]>([])
   const [items, setItems] = useState<CatalogItem[]>([])
   const [perguntas, setPerguntas] = useState<NicheQuestion[]>([])
@@ -113,7 +129,7 @@ export default function Bio() {
     if (!subdominio) return
     supabase
       .from("accounts")
-      .select("*")
+      .select("id, nome_negocio, subdominio, niche_id")
       .eq("subdominio", subdominio)
       .single()
       .then(async ({ data }) => {

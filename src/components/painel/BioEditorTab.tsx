@@ -4,6 +4,7 @@ import { Link } from "wouter"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { supabase } from "@/lib/supabase"
+import { isSafeUrl } from "@/lib/utils"
 import type { BioBlock, BioBlockType } from "@/lib/types"
 
 const BLOCK_TYPES: { value: BioBlockType; label: string }[] = [
@@ -44,6 +45,7 @@ export default function BioEditorTab({
   const [loading, setLoading] = useState(true)
   const [newType, setNewType] = useState<BioBlockType>("texto")
   const [newContent, setNewContent] = useState<Record<string, string>>({})
+  const [error, setError] = useState<string | null>(null)
 
   const load = async () => {
     const { data } = await supabase
@@ -62,18 +64,40 @@ export default function BioEditorTab({
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault()
-    await supabase.from("bio_blocks").insert({
+    setError(null)
+
+    if (
+      (newType === "link" || newType === "imagem" || newType === "video") &&
+      newContent.url &&
+      !isSafeUrl(newContent.url)
+    ) {
+      setError("Use uma URL http:// ou https:// válida.")
+      return
+    }
+
+    const { error: insertError } = await supabase.from("bio_blocks").insert({
       account_id: accountId,
       tipo: newType,
       conteudo: newContent,
       ordem: blocks.length,
     })
+    if (insertError) {
+      setError("Não foi possível adicionar o bloco. Tenta de novo?")
+      return
+    }
     setNewContent({})
     load()
   }
 
   const handleDelete = async (id: string) => {
-    await supabase.from("bio_blocks").delete().eq("id", id)
+    const { error: deleteError } = await supabase
+      .from("bio_blocks")
+      .delete()
+      .eq("id", id)
+    if (deleteError) {
+      setError("Não foi possível remover o bloco.")
+      return
+    }
     load()
   }
 
@@ -83,8 +107,13 @@ export default function BioEditorTab({
     const a = blocks[index]
     const b = blocks[targetIndex]
 
-    await supabase.from("bio_blocks").update({ ordem: b.ordem }).eq("id", a.id)
-    await supabase.from("bio_blocks").update({ ordem: a.ordem }).eq("id", b.id)
+    const [r1, r2] = await Promise.all([
+      supabase.from("bio_blocks").update({ ordem: b.ordem }).eq("id", a.id),
+      supabase.from("bio_blocks").update({ ordem: a.ordem }).eq("id", b.id),
+    ])
+    if (r1.error || r2.error) {
+      setError("Não foi possível reordenar. Tenta de novo?")
+    }
     load()
   }
 
@@ -137,6 +166,8 @@ export default function BioEditorTab({
             }
           />
         ))}
+
+        {error && <p className="text-sm text-red-400">{error}</p>}
 
         <Button type="submit" size="sm" className="gap-1.5 rounded-full">
           <Plus className="h-4 w-4" />

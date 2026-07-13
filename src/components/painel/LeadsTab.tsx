@@ -25,27 +25,17 @@ export default function LeadsTab({ accountId }: { accountId: string }) {
   const [loading, setLoading] = useState(true)
 
   const load = async () => {
-    const [{ data: leadsData }, { data: eventsData }] = await Promise.all([
+    const [{ data: leadsData }, { data: summaryData }] = await Promise.all([
       supabase
         .from("leads")
         .select("*")
         .eq("account_id", accountId)
         .order("criado_em", { ascending: false }),
-      supabase
-        .from("analytics_events")
-        .select("tipo_evento")
-        .eq("account_id", accountId),
+      supabase.rpc("get_analytics_summary", { p_account_id: accountId }),
     ])
 
     setLeads(leadsData ?? [])
-
-    const counts = { visitas: 0, concierge_iniciado: 0, concierge_concluido: 0 }
-    for (const ev of eventsData ?? []) {
-      if (ev.tipo_evento === "visita") counts.visitas++
-      if (ev.tipo_evento === "concierge_iniciado") counts.concierge_iniciado++
-      if (ev.tipo_evento === "concierge_concluido") counts.concierge_concluido++
-    }
-    setSummary(counts)
+    if (summaryData) setSummary(summaryData as AnalyticsSummary)
     setLoading(false)
   }
 
@@ -55,7 +45,11 @@ export default function LeadsTab({ accountId }: { accountId: string }) {
   }, [accountId])
 
   const updateStatus = async (id: string, status: Lead["status"]) => {
-    await supabase.from("leads").update({ status }).eq("id", id)
+    const { error } = await supabase
+      .from("leads")
+      .update({ status })
+      .eq("id", id)
+    if (error) console.error("Falha ao atualizar status do lead:", error)
     load()
   }
 

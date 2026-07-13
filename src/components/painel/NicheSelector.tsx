@@ -17,6 +17,7 @@ export default function NicheSelector({
   const [niches, setNiches] = useState<Niche[]>([])
   const [selected, setSelected] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     supabase
@@ -29,19 +30,36 @@ export default function NicheSelector({
   const handleConfirm = async () => {
     if (!selected) return
     setSaving(true)
+    setError(null)
     const niche = niches.find((n) => n.id === selected)
 
-    await supabase
+    const { error: accountError } = await supabase
       .from("accounts")
       .update({ niche_id: selected })
       .eq("id", accountId)
 
+    if (accountError) {
+      setError("Não foi possível salvar seu nicho. Tenta de novo?")
+      setSaving(false)
+      return
+    }
+
     if (niche) {
-      await supabase.from("concierge_flows").insert({
-        account_id: accountId,
-        niche_id_origem: niche.id,
-        perguntas: niche.perguntas_padrao,
-      })
+      const { error: flowError } = await supabase
+        .from("concierge_flows")
+        .upsert(
+          {
+            account_id: accountId,
+            niche_id_origem: niche.id,
+            perguntas: niche.perguntas_padrao,
+          },
+          { onConflict: "account_id" }
+        )
+      if (flowError) {
+        setError("Não foi possível configurar o concierge. Tenta de novo?")
+        setSaving(false)
+        return
+      }
     }
 
     setSaving(false)
@@ -85,6 +103,8 @@ export default function NicheSelector({
             </button>
           ))}
         </div>
+
+        {error && <p className="mt-4 text-center text-sm text-red-400">{error}</p>}
 
         <div className="mt-8 flex justify-center">
           <Button

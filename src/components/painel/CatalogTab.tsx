@@ -71,7 +71,14 @@ export default function CatalogTab({
   }
 
   const handleDelete = async (id: string) => {
-    await supabase.from("catalog_items").delete().eq("id", id)
+    const { error: deleteError } = await supabase
+      .from("catalog_items")
+      .delete()
+      .eq("id", id)
+    if (deleteError) {
+      setError("Não foi possível remover o item.")
+      return
+    }
     load()
   }
 
@@ -95,7 +102,11 @@ export default function CatalogTab({
       : await supabase.from("catalog_items").insert(payload)
 
     if (saveError) {
-      setError("Não foi possível salvar. Tenta de novo?")
+      setError(
+        saveError.message.includes("Limite")
+          ? "Você atingiu o limite de itens do seu plano."
+          : "Não foi possível salvar. Tenta de novo?"
+      )
       return
     }
     resetForm()
@@ -130,6 +141,10 @@ export default function CatalogTab({
           Seu plano atual permite até {limit} itens. Faça upgrade pra
           cadastrar mais.
         </p>
+      )}
+
+      {error && !showForm && (
+        <p className="mt-3 text-sm text-red-400">{error}</p>
       )}
 
       {showForm && (
