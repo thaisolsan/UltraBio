@@ -3,6 +3,7 @@ import { Link } from "wouter"
 import { useAuth } from "@/lib/auth"
 import { supabase } from "@/lib/supabase"
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 
 interface PendingAccount {
   id: string
@@ -10,6 +11,19 @@ interface PendingAccount {
   plano: string | null
   criado_em: string
   email: string
+}
+
+interface Subscriber {
+  id: string
+  nome_negocio: string | null
+  email: string
+  plano: string | null
+  status_assinatura: string
+  acesso_liberado: boolean
+  ciclo_pagamento: "mensal" | "anual" | null
+  ultimo_pagamento_em: string | null
+  proximo_vencimento_em: string | null
+  criado_em: string
 }
 
 interface AdminMetrics {
@@ -38,6 +52,7 @@ interface AdminMetrics {
   top_cta_clicks: Record<string, number>
   site_events_by_utm_source: Record<string, number>
   pending_approval_accounts: PendingAccount[]
+  all_subscribers: Subscriber[]
   recent_signups: {
     name: string
     email: string
@@ -104,12 +119,152 @@ function Breakdown({
   )
 }
 
+function SubscriberRow({
+  subscriber,
+  onToggleAccess,
+  onSaveBilling,
+  toggling,
+  saving,
+}: {
+  subscriber: Subscriber
+  onToggleAccess: (id: string, next: boolean) => void
+  onSaveBilling: (
+    id: string,
+    ciclo: string,
+    ultimoPagamento: string,
+    proximoVencimento: string
+  ) => void
+  toggling: boolean
+  saving: boolean
+}) {
+  const [ciclo, setCiclo] = useState(subscriber.ciclo_pagamento ?? "")
+  const [ultimoPagamento, setUltimoPagamento] = useState(
+    subscriber.ultimo_pagamento_em ?? ""
+  )
+  const [proximoVencimento, setProximoVencimento] = useState(
+    subscriber.proximo_vencimento_em ?? ""
+  )
+
+  const today = new Date().toISOString().slice(0, 10)
+  const overdue =
+    subscriber.acesso_liberado &&
+    subscriber.proximo_vencimento_em &&
+    subscriber.proximo_vencimento_em < today
+
+  const dirty =
+    ciclo !== (subscriber.ciclo_pagamento ?? "") ||
+    ultimoPagamento !== (subscriber.ultimo_pagamento_em ?? "") ||
+    proximoVencimento !== (subscriber.proximo_vencimento_em ?? "")
+
+  return (
+    <div className="grid grid-cols-1 gap-3 border-b border-neutral-800 py-3 last:border-0 sm:grid-cols-[1.4fr_0.9fr_0.9fr_0.9fr_0.9fr_auto] sm:items-center">
+      <div>
+        <p className="text-sm text-neutral-200">
+          {subscriber.nome_negocio || "Sem nome"}
+        </p>
+        <p className="text-xs text-neutral-500">{subscriber.email}</p>
+        <p className="text-xs text-neutral-500">
+          {subscriber.plano ?? "sem plano"}
+        </p>
+      </div>
+
+      <select
+        value={ciclo}
+        onChange={(e) => setCiclo(e.target.value)}
+        className="rounded-lg border border-neutral-700 bg-neutral-950 px-2 py-1.5 text-xs text-neutral-200"
+      >
+        <option value="">Ciclo —</option>
+        <option value="mensal">Mensal</option>
+        <option value="anual">Anual</option>
+      </select>
+
+      <div>
+        <label className="block text-[10px] text-neutral-500">
+          Último pagamento
+        </label>
+        <input
+          type="date"
+          value={ultimoPagamento}
+          onChange={(e) => setUltimoPagamento(e.target.value)}
+          className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-2 py-1.5 text-xs text-neutral-200"
+        />
+      </div>
+
+      <div>
+        <label className="block text-[10px] text-neutral-500">
+          Próximo vencimento
+        </label>
+        <input
+          type="date"
+          value={proximoVencimento}
+          onChange={(e) => setProximoVencimento(e.target.value)}
+          className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-2 py-1.5 text-xs text-neutral-200"
+        />
+      </div>
+
+      <div>
+        <span
+          className={cn(
+            "rounded-full px-2 py-1 text-[10px] font-medium",
+            subscriber.acesso_liberado
+              ? overdue
+                ? "bg-amber-500/20 text-amber-400"
+                : "bg-emerald-500/20 text-emerald-400"
+              : "bg-neutral-800 text-neutral-400"
+          )}
+        >
+          {subscriber.acesso_liberado
+            ? overdue
+              ? "Ativo · vencido"
+              : "Ativo"
+            : "Desativado"}
+        </span>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        <Button
+          size="sm"
+          variant="outline"
+          className="rounded-full text-xs"
+          disabled={!dirty || saving}
+          onClick={() =>
+            onSaveBilling(subscriber.id, ciclo, ultimoPagamento, proximoVencimento)
+          }
+        >
+          {saving ? "Salvando..." : "Salvar"}
+        </Button>
+        <Button
+          size="sm"
+          variant={subscriber.acesso_liberado ? "outline" : "default"}
+          className={cn(
+            "rounded-full text-xs",
+            subscriber.acesso_liberado &&
+              "border-red-500/50 text-red-400 hover:border-red-500 hover:bg-red-500/10"
+          )}
+          disabled={toggling}
+          onClick={() =>
+            onToggleAccess(subscriber.id, !subscriber.acesso_liberado)
+          }
+        >
+          {toggling
+            ? "..."
+            : subscriber.acesso_liberado
+              ? "Desativar"
+              : "Ativar"}
+        </Button>
+      </div>
+    </div>
+  )
+}
+
 export default function Admin() {
   const { user, loading: authLoading, signOut } = useAuth()
   const [metrics, setMetrics] = useState<AdminMetrics | null>(null)
   const [loading, setLoading] = useState(true)
   const [forbidden, setForbidden] = useState(false)
   const [approving, setApproving] = useState<string | null>(null)
+  const [togglingId, setTogglingId] = useState<string | null>(null)
+  const [savingId, setSavingId] = useState<string | null>(null)
 
   const load = useCallback(() => {
     supabase.rpc("admin_get_metrics").then(({ data, error }) => {
@@ -139,6 +294,35 @@ export default function Admin() {
     })
     if (error) console.error("Falha ao aprovar conta:", error)
     setApproving(null)
+    load()
+  }
+
+  const handleToggleAccess = async (accountId: string, next: boolean) => {
+    setTogglingId(accountId)
+    const { error } = await supabase.rpc("admin_approve_account", {
+      p_account_id: accountId,
+      p_approved: next,
+    })
+    if (error) console.error("Falha ao alterar acesso:", error)
+    setTogglingId(null)
+    load()
+  }
+
+  const handleSaveBilling = async (
+    accountId: string,
+    ciclo: string,
+    ultimoPagamento: string,
+    proximoVencimento: string
+  ) => {
+    setSavingId(accountId)
+    const { error } = await supabase.rpc("admin_update_subscription", {
+      p_account_id: accountId,
+      p_ciclo_pagamento: ciclo || null,
+      p_ultimo_pagamento_em: ultimoPagamento || null,
+      p_proximo_vencimento_em: proximoVencimento || null,
+    })
+    if (error) console.error("Falha ao salvar cobrança:", error)
+    setSavingId(null)
     load()
   }
 
@@ -236,6 +420,41 @@ export default function Admin() {
             </div>
           </div>
         )}
+
+        <div className="mt-8 rounded-2xl border border-neutral-800 bg-neutral-900 p-4">
+          <p className="mb-1 text-sm font-medium text-white">
+            Assinantes ({metrics.all_subscribers.length})
+          </p>
+          <p className="mb-4 text-xs text-neutral-500">
+            Plano, ciclo de cobrança, último pagamento e próximo vencimento de
+            cada assinante. Use "Desativar" pra suspender o acesso de quem
+            não pagou.
+          </p>
+          <div className="hidden gap-3 border-b border-neutral-800 pb-2 text-[10px] text-neutral-500 sm:grid sm:grid-cols-[1.4fr_0.9fr_0.9fr_0.9fr_0.9fr_auto]">
+            <span>Assinante</span>
+            <span>Ciclo</span>
+            <span>Pagamento</span>
+            <span>Vencimento</span>
+            <span>Status</span>
+            <span>Ações</span>
+          </div>
+          {metrics.all_subscribers.length === 0 ? (
+            <p className="pt-3 text-xs text-neutral-500">
+              Nenhum assinante ainda.
+            </p>
+          ) : (
+            metrics.all_subscribers.map((s) => (
+              <SubscriberRow
+                key={s.id}
+                subscriber={s}
+                onToggleAccess={handleToggleAccess}
+                onSaveBilling={handleSaveBilling}
+                toggling={togglingId === s.id}
+                saving={savingId === s.id}
+              />
+            ))
+          )}
+        </div>
 
         <div className="mt-8">
           <p className="mb-3 text-sm font-medium text-neutral-400">
