@@ -4,9 +4,10 @@ import { ChevronLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { useAuth } from "@/lib/auth"
+import { supabase } from "@/lib/supabase"
 
 export default function Login() {
-  const { signIn } = useAuth()
+  const { signIn, signOut } = useAuth()
   const [, setLocation] = useLocation()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -19,6 +20,14 @@ export default function Login() {
     setError(null)
     try {
       await signIn(email, password)
+      const { data: isAdmin } = await supabase.rpc("is_current_user_admin")
+      if (isAdmin) {
+        await signOut()
+        setError(
+          "Este e-mail é de administrador da UltraBio. Use a página de login do administrador."
+        )
+        return
+      }
       setLocation("/painel")
     } catch (err) {
       console.error(err)
@@ -76,6 +85,12 @@ export default function Login() {
           Ainda não tem conta?{" "}
           <Link href="/criar-conta" className="text-pink-400 hover:underline">
             Criar conta
+          </Link>
+        </p>
+        <p className="mt-2 text-center text-xs text-neutral-600">
+          É administrador da UltraBio?{" "}
+          <Link href="/loginadmin" className="text-neutral-400 hover:underline">
+            Entrar como admin
           </Link>
         </p>
       </div>

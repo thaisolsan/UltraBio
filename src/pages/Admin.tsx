@@ -340,7 +340,7 @@ export default function Admin() {
         <p className="text-neutral-400">
           Faça login com uma conta de administrador pra ver esta página.
         </p>
-        <Link href="/login">
+        <Link href="/loginadmin">
           <Button className="rounded-full">Entrar</Button>
         </Link>
       </div>
