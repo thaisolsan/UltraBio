@@ -5,16 +5,15 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold transition-colors duration-200 ease-out disabled:pointer-events-none disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-neon [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold transition-colors duration-200 ease-out disabled:pointer-events-none disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-600 [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-ink text-white hover:bg-ink/85",
-        neon: "bg-neon text-neon-foreground hover:bg-neon/85",
+        default: "bg-neutral-900 text-white hover:bg-neutral-800",
         outline:
-          "bg-white text-ink border-2 border-ink hover:bg-ink hover:text-white",
-        ghost: "text-ink hover:bg-surface-secondary",
-        link: "text-ink underline-offset-4 hover:underline",
+          "bg-white text-neutral-900 border-2 border-neutral-900 hover:bg-neutral-900 hover:text-white",
+        ghost: "text-neutral-900 hover:bg-neutral-100",
+        link: "text-neutral-900 underline-offset-4 hover:underline",
       },
       size: {
         default: "h-12 px-6 py-3 has-[>svg]:px-5",

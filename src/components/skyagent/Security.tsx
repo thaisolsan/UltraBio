@@ -2,7 +2,7 @@ import { ShieldCheck, Users } from "lucide-react"
 
 export default function Security() {
   return (
-    <section className="px-4 py-24 font-geist sm:px-6 lg:px-8">
+    <section className="px-4 py-24 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl">
         <div className="text-center">
           <h2 className="text-3xl font-medium tracking-tight text-neutral-900 sm:text-4xl">

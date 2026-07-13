@@ -15,7 +15,7 @@ const COLUMNS = [
 
 export default function Footer() {
   return (
-    <footer className="border-t border-neutral-200 bg-white px-4 py-16 font-geist sm:px-6 lg:px-8">
+    <footer className="border-t border-neutral-200 bg-white px-4 py-16 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-1">

@@ -5,7 +5,7 @@ export default function Hero() {
   return (
     <section
       id="top"
-      className="relative overflow-hidden bg-gradient-to-b from-blue-50/60 via-white to-white px-4 pt-20 pb-16 font-geist sm:px-6 lg:px-8"
+      className="relative overflow-hidden bg-gradient-to-b from-blue-50/60 via-white to-white px-4 pt-20 pb-16 sm:px-6 lg:px-8"
     >
       <div className="mx-auto max-w-4xl text-center">
         <span className="inline-flex items-center rounded-full border border-neutral-200 bg-white px-4 py-1.5 text-xs font-medium text-neutral-600 shadow-sm">

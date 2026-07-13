@@ -1,6 +1,6 @@
 export default function Testimonial() {
   return (
-    <section className="px-4 py-16 font-geist sm:px-6 lg:px-8">
+    <section className="px-4 py-16 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-3xl rounded-2xl border border-neutral-200 bg-white p-10 text-center shadow-sm">
         <p className="text-lg text-neutral-700 sm:text-xl">
           "SkyAgent has transformed our daily operations. Tasks that once

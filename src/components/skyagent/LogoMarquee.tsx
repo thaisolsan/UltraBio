@@ -11,7 +11,7 @@ const LOGOS = [
 
 export default function LogoMarquee() {
   return (
-    <section className="border-y border-neutral-200 bg-white py-12 font-geist">
+    <section className="border-y border-neutral-200 bg-white py-12">
       <p className="text-center text-xs font-medium uppercase tracking-wide text-neutral-400">
         Trusted by fast-growing startups
       </p>
