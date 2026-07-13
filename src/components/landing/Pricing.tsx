@@ -1,4 +1,4 @@
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { motion, type Variants } from "framer-motion"
 import { Check } from "lucide-react"
 import NumberFlow from "@number-flow/react"
@@ -111,7 +111,19 @@ function PricingSwitch({ onSwitch }: { onSwitch: (value: string) => void }) {
 
 export default function Pricing() {
   const [isYearly, setIsYearly] = useState(false)
+  const [highlightedPlan, setHighlightedPlan] = useState<string | null>(null)
   const pricingRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const handleRecommend = (event: Event) => {
+      const detail = (event as CustomEvent<{ plan: string }>).detail
+      setIsYearly(true)
+      setHighlightedPlan(detail.plan)
+    }
+    window.addEventListener("ultrabio:recommend-plan", handleRecommend)
+    return () =>
+      window.removeEventListener("ultrabio:recommend-plan", handleRecommend)
+  }, [])
 
   const revealVariants: Variants = {
     visible: (i: number) => ({
@@ -201,13 +213,21 @@ export default function Pricing() {
             <Card
               className={cn(
                 "relative h-full border-neutral-800 bg-gradient-to-b from-neutral-900 via-neutral-900 to-black",
-                plan.popular && "z-20 shadow-[0px_-13px_200px_0px_#e1306c40]"
+                plan.popular && "z-20 shadow-[0px_-13px_200px_0px_#e1306c40]",
+                highlightedPlan === plan.name &&
+                  "ring-2 ring-pink-400 shadow-[0px_-13px_200px_0px_#e1306c60]"
               )}
             >
-              {plan.popular && (
+              {highlightedPlan === plan.name ? (
                 <span className="bg-instagram-gradient absolute -top-3 left-1/2 -translate-x-1/2 rounded-full px-3 py-1 text-xs font-semibold text-white">
-                  Mais escolhido
+                  Recomendado pra você
                 </span>
+              ) : (
+                plan.popular && (
+                  <span className="bg-instagram-gradient absolute -top-3 left-1/2 -translate-x-1/2 rounded-full px-3 py-1 text-xs font-semibold text-white">
+                    Mais escolhido
+                  </span>
+                )
               )}
 
               <CardHeader className="text-left">
@@ -219,15 +239,28 @@ export default function Pricing() {
                       currency: "BRL",
                       maximumFractionDigits: 0,
                     }}
-                    value={isYearly ? plan.priceYearly : plan.priceMonthly}
+                    value={
+                      isYearly
+                        ? highlightedPlan === plan.name
+                          ? Math.round(plan.priceYearly * 0.95)
+                          : plan.priceYearly
+                        : plan.priceMonthly
+                    }
                     className="text-4xl font-semibold text-white"
                   />
                   <span className="ml-1 text-neutral-400">/mês</span>
                 </div>
-                {plan.promo && !isYearly && (
+                {highlightedPlan === plan.name && isYearly ? (
                   <p className="text-xs font-medium text-pink-400">
-                    {plan.promo}
+                    Cupom DEMO5 aplicado (+5% OFF)
                   </p>
+                ) : (
+                  plan.promo &&
+                  !isYearly && (
+                    <p className="text-xs font-medium text-pink-400">
+                      {plan.promo}
+                    </p>
+                  )
                 )}
                 <p className="mb-4 text-sm text-neutral-400">
                   {plan.description}
