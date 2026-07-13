@@ -1,32 +1,58 @@
-# React + TypeScript + Vite
+# UltraBio
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Link na bio com IA para criadores e negócios brasileiros: bio pública com
+catálogo de produtos/serviços, concierge com IA que qualifica leads, painel
+do assinante e uma dashboard interna (super admin) com tracking completo do
+site, funil de aquisição e gestão de assinaturas.
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React 19 + Vite + TypeScript + Tailwind CSS 4
+- [wouter](https://github.com/molefrog/wouter) para roteamento client-side
+- [Supabase](https://supabase.com) (Postgres + Auth + Row Level Security) como backend — sem servidor próprio
+- framer-motion, lucide-react
 
-## React Compiler
+## Rodando localmente
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+cp .env.example .env   # preencher com as chaves do seu projeto Supabase
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Scripts disponíveis:
+
+- `npm run dev` — servidor de desenvolvimento
+- `npm run build` — type-check (`tsc -b`) + build de produção
+- `npm run lint` — oxlint
+- `npm run preview` — serve o build de produção localmente
+
+## Variáveis de ambiente
+
+| Variável | Descrição |
+| --- | --- |
+| `VITE_SUPABASE_URL` | URL do projeto Supabase |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Chave pública (anon/publishable) do Supabase — segura para expor no client |
+
+Nunca use a `service_role key` no frontend — todo o acesso do client é
+mediado por Row Level Security e por RPCs `SECURITY DEFINER` com validação
+própria.
+
+## Rotas principais
+
+| Rota | Quem acessa |
+| --- | --- |
+| `/` | Landing page |
+| `/cadastro`, `/checkout` | Funil de assinatura |
+| `/login` | Login do assinante |
+| `/painel` | Painel do assinante (protegido) |
+| `/bio/:subdominio` | Bio pública do assinante |
+| `/loginadmin` | Login exclusivo do super admin da UltraBio |
+| `/admin` | Dashboard interna (métricas, funil, tracking, gestão de assinantes) |
+
+## Deploy
+
+Projeto configurado para deploy estático na [Vercel](https://vercel.com) via
+GitHub (build `npm run build`, saída em `dist/`, com rewrite de SPA em
+`vercel.json`). Configure as duas variáveis de ambiente acima no projeto da
+Vercel antes do primeiro deploy.
