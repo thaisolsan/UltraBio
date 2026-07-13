@@ -1,117 +1,142 @@
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useLocation } from "wouter"
 import { LogOut } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/lib/auth"
 import { supabase } from "@/lib/supabase"
+import { cn } from "@/lib/utils"
+import type { Account, Niche } from "@/lib/types"
+import NicheSelector from "@/components/painel/NicheSelector"
+import ContaTab from "@/components/painel/ContaTab"
+import CatalogTab from "@/components/painel/CatalogTab"
+import BioEditorTab from "@/components/painel/BioEditorTab"
+import ConciergeTab from "@/components/painel/ConciergeTab"
+import LeadsTab from "@/components/painel/LeadsTab"
 
-interface Account {
-  id: string
-  nome_negocio: string | null
-  subdominio: string | null
-  plano: string | null
-  status_assinatura: string
-  criado_em: string
-}
+const TABS = [
+  { key: "conta", label: "Conta" },
+  { key: "catalogo", label: "Catálogo" },
+  { key: "bio", label: "Editor da bio" },
+  { key: "concierge", label: "Concierge" },
+  { key: "leads", label: "Leads & Analytics" },
+] as const
+
+type TabKey = (typeof TABS)[number]["key"]
 
 export default function Painel() {
   const { user, signOut } = useAuth()
   const [, setLocation] = useLocation()
   const [account, setAccount] = useState<Account | null>(null)
-  const [loadingAccount, setLoadingAccount] = useState(true)
+  const [niche, setNiche] = useState<Niche | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [tab, setTab] = useState<TabKey>("conta")
 
-  useEffect(() => {
+  const loadAccount = useCallback(async () => {
     if (!user) return
-    supabase
+    const { data } = await supabase
       .from("accounts")
-      .select("id, nome_negocio, subdominio, plano, status_assinatura, criado_em")
+      .select("*")
       .eq("owner_id", user.id)
       .single()
-      .then(({ data }) => {
-        setAccount(data)
-        setLoadingAccount(false)
-      })
+    setAccount(data)
+
+    if (data?.niche_id) {
+      const { data: nicheData } = await supabase
+        .from("niches")
+        .select("*")
+        .eq("id", data.niche_id)
+        .single()
+      setNiche(nicheData)
+    }
+    setLoading(false)
   }, [user])
+
+  useEffect(() => {
+    loadAccount()
+  }, [loadAccount])
 
   const handleLogout = async () => {
     await signOut()
     setLocation("/")
   }
 
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-black">
+        <p className="text-sm text-neutral-500">Carregando...</p>
+      </div>
+    )
+  }
+
+  if (!account) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-black">
+        <p className="text-sm text-neutral-500">
+          Não encontramos sua conta. Fale com o suporte.
+        </p>
+      </div>
+    )
+  }
+
+  if (!account.niche_id) {
+    return (
+      <NicheSelector
+        accountId={account.id}
+        onSelected={loadAccount}
+        onLogout={handleLogout}
+      />
+    )
+  }
+
   return (
-    <div className="min-h-screen bg-black px-4 py-16 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-3xl">
-        <div className="flex items-center justify-between">
+    <div className="min-h-screen bg-black">
+      <header className="sticky top-0 z-20 border-b border-white/10 bg-black/80 px-4 py-4 backdrop-blur-md sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-5xl items-center justify-between">
           <div>
-            <h1 className="text-2xl font-medium text-white">
-              Bem-vindo(a) à UltraBio
-            </h1>
-            <p className="mt-1 text-sm text-neutral-400">{user?.email}</p>
+            <p className="font-medium text-white">
+              {account.nome_negocio || "Sua conta UltraBio"}
+            </p>
+            <p className="text-xs text-neutral-500">{user?.email}</p>
           </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleLogout}
-            className="gap-1.5"
-          >
+          <Button variant="ghost" size="sm" onClick={handleLogout} className="gap-1.5">
             <LogOut className="h-4 w-4" />
             Sair
           </Button>
         </div>
 
-        <div className="mt-10 rounded-2xl border border-neutral-800 bg-neutral-900 p-6">
-          {loadingAccount ? (
-            <p className="text-sm text-neutral-500">Carregando sua conta...</p>
-          ) : account ? (
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <p className="text-xs uppercase tracking-wide text-neutral-500">
-                  Status
-                </p>
-                <p className="mt-1 font-medium text-white capitalize">
-                  {account.status_assinatura}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs uppercase tracking-wide text-neutral-500">
-                  Plano
-                </p>
-                <p className="mt-1 font-medium text-white">
-                  {account.plano ?? "Nenhum plano ativo ainda"}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs uppercase tracking-wide text-neutral-500">
-                  Subdomínio
-                </p>
-                <p className="mt-1 font-medium text-white">
-                  {account.subdominio ?? "Ainda não configurado"}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs uppercase tracking-wide text-neutral-500">
-                  Conta criada em
-                </p>
-                <p className="mt-1 font-medium text-white">
-                  {new Date(account.criado_em).toLocaleDateString("pt-BR")}
-                </p>
-              </div>
-            </div>
-          ) : (
-            <p className="text-sm text-neutral-500">
-              Não encontramos sua conta. Fale com o suporte.
-            </p>
-          )}
-        </div>
+        <nav className="mx-auto mt-4 flex max-w-5xl gap-1 overflow-x-auto">
+          {TABS.map((t) => (
+            <button
+              key={t.key}
+              onClick={() => setTab(t.key)}
+              className={cn(
+                "shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors",
+                tab === t.key
+                  ? "bg-instagram-gradient text-white"
+                  : "text-neutral-400 hover:text-white"
+              )}
+            >
+              {t.label}
+            </button>
+          ))}
+        </nav>
+      </header>
 
-        <div className="mt-6 rounded-2xl border border-dashed border-neutral-800 p-6 text-center">
-          <p className="text-sm text-neutral-500">
-            Editor de bio, catálogo, concierge e dashboard de leads chegam nas
-            próximas fases. Por enquanto, sua conta já está criada e isolada
-            com segurança.
-          </p>
-        </div>
-      </div>
+      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+        {tab === "conta" && (
+          <ContaTab account={account} onUpdated={loadAccount} niche={niche} />
+        )}
+        {tab === "catalogo" && (
+          <CatalogTab accountId={account.id} plano={account.plano} niche={niche} />
+        )}
+        {tab === "bio" && (
+          <BioEditorTab accountId={account.id} subdominio={account.subdominio} />
+        )}
+        {tab === "concierge" && (
+          <ConciergeTab accountId={account.id} niche={niche} />
+        )}
+        {tab === "leads" && <LeadsTab accountId={account.id} />}
+      </main>
     </div>
   )
 }
