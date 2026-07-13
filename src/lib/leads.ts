@@ -49,6 +49,7 @@ export interface DemoLeadPatch {
   needsFunnels?: boolean
   recommendedPlan?: string
   billingCycle?: string
+  origem?: string
 }
 
 /** Saves whatever fields are known so far. Safe to call repeatedly as the
@@ -65,6 +66,7 @@ export async function saveDemoProgress(patch: DemoLeadPatch) {
     p_needs_funnels: patch.needsFunnels ?? null,
     p_recommended_plan: patch.recommendedPlan ?? null,
     p_billing_cycle: patch.billingCycle ?? null,
+    p_origem: patch.origem ?? null,
     p_utm_source: attribution.utm_source,
     p_utm_medium: attribution.utm_medium,
     p_utm_campaign: attribution.utm_campaign,
@@ -90,6 +92,7 @@ export interface SignupInput {
   plan: string
   billingCycle: string
   coupon?: string
+  origem?: string
 }
 
 export async function createSignup(input: SignupInput) {
@@ -104,6 +107,7 @@ export async function createSignup(input: SignupInput) {
     p_plan: input.plan,
     p_billing_cycle: input.billingCycle,
     p_coupon: input.coupon ?? null,
+    p_origem: input.origem ?? null,
     p_utm_source: attribution.utm_source,
     p_utm_medium: attribution.utm_medium,
     p_utm_campaign: attribution.utm_campaign,

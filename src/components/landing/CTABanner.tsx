@@ -1,5 +1,6 @@
 import { Link } from "wouter"
 import { Button } from "@/components/ui/button"
+import { trackEvent } from "@/lib/tracking"
 
 export default function CTABanner() {
   return (
@@ -14,6 +15,7 @@ export default function CTABanner() {
           <Button
             size="lg"
             className="mt-8 rounded-full bg-black text-white hover:bg-black/80"
+            onClick={() => trackEvent("cta_click", "/", "cta_banner_final")}
           >
             Quero vender com a UltraBio
           </Button>

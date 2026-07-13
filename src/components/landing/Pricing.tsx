@@ -8,6 +8,7 @@ import { Sparkles } from "@/components/ui/sparkles"
 import { TimelineContent } from "@/components/ui/timeline-animation"
 import { VerticalCutReveal } from "@/components/ui/vertical-cut-reveal"
 import { cn } from "@/lib/utils"
+import { trackEvent } from "@/lib/tracking"
 
 const PLANS = [
   {
@@ -244,6 +245,9 @@ export default function Pricing() {
                 <CardContent className="pt-0">
                   <Link
                     href={href}
+                    onClick={() =>
+                      trackEvent("cta_click", "/", `pricing_${plan.slug}`)
+                    }
                     className={cn(
                       "mb-6 flex w-full items-center justify-center rounded-xl p-4 text-lg font-medium text-white transition-transform hover:scale-[1.02]",
                       plan.popular

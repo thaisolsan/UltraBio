@@ -11,10 +11,12 @@ import {
   resetSessionId,
   saveDemoProgress,
 } from "@/lib/leads"
+import { trackEvent } from "@/lib/tracking"
 
 type Step =
   | "idle"
   | "name"
+  | "origem"
   | "niche"
   | "catalog"
   | "funnels"
@@ -30,6 +32,16 @@ const NICHE_OPTIONS = [
   "Empreendedorismo digital",
   "Design",
   "Outro",
+]
+
+const ORIGEM_OPTIONS = [
+  "Indicação de um amigo",
+  "Instagram",
+  "YouTube",
+  "Google",
+  "Facebook",
+  "LinkedIn",
+  "Outros",
 ]
 
 const CATALOG_OPTIONS = ["1 a 4", "Mais de 4"]
@@ -85,6 +97,7 @@ export default function ConciergeDemo() {
 
   const startChat = () => {
     setHistory([])
+    void trackEvent("demo_started", "/", "demo_iniciado")
     say(
       "Oi! Eu sou o concierge da UltraBio e vou te mostrar como isso funcionaria para o seu negócio 😊",
       "name",
@@ -98,10 +111,18 @@ export default function ConciergeDemo() {
     }, 1600)
   }
 
+  const handleOrigem = (answer: string) => {
+    setHistory((h) => [...h, { from: "user", text: answer }])
+    void saveDemoProgress({ origem: answer })
+    void trackEvent("demo_step", "/", "origem")
+    say("Legal! E qual é o seu nicho ou área de atuação?", "niche")
+  }
+
   const handleNiche = (answer: string) => {
     setNiche(answer)
     setHistory((h) => [...h, { from: "user", text: answer }])
     void saveDemoProgress({ niche: answer })
+    void trackEvent("demo_step", "/", "nicho")
 
     const replies: Record<string, string> = {
       Advocacia: "Advocacia, entendi.",
@@ -121,6 +142,7 @@ export default function ConciergeDemo() {
     setCatalogSize(answer)
     setHistory((h) => [...h, { from: "user", text: answer }])
     void saveDemoProgress({ catalogSize: answer })
+    void trackEvent("demo_step", "/", "catalogo")
     say(
       "Certo. E você costuma rodar campanhas ou ofertas separadas — tipo um funil por rede social ou por produto?",
       "funnels"
@@ -132,6 +154,7 @@ export default function ConciergeDemo() {
     setNeedsFunnels(funnels)
     setHistory((h) => [...h, { from: "user", text: answer }])
     void saveDemoProgress({ needsFunnels: funnels })
+    void trackEvent("demo_step", "/", "funis")
     say(
       "Show, já tenho uma boa ideia do seu momento. Me passa um número de WhatsApp pra eu te enviar os detalhes:",
       "phone"
@@ -146,9 +169,10 @@ export default function ConciergeDemo() {
     setHistory((h) => [...h, { from: "user", text: value }])
     setInputValue("")
     void saveDemoProgress({ name: value })
+    void trackEvent("demo_step", "/", "nome")
     say(
-      `Prazer, ${value.split(" ")[0]}! Me conta, qual é o seu nicho ou área de atuação?`,
-      "niche"
+      `Prazer, ${value.split(" ")[0]}! Como você conheceu a UltraBio?`,
+      "origem"
     )
   }
 
@@ -160,6 +184,7 @@ export default function ConciergeDemo() {
     setHistory((h) => [...h, { from: "user", text: value }])
     setInputValue("")
     void saveDemoProgress({ contact: value })
+    void trackEvent("demo_step", "/", "telefone")
     say(
       "Perfeito. Última coisa: qual é o @ do seu negócio no Instagram?",
       "instagram"
@@ -199,6 +224,7 @@ export default function ConciergeDemo() {
 
   const handleWantPlan = async () => {
     setCtaClicked(true)
+    void trackEvent("demo_cta_click", "/", "quero_esse_plano")
     try {
       await markDemoLeadClicked()
     } catch (err) {
@@ -423,6 +449,20 @@ export default function ConciergeDemo() {
                     <button
                       key={option}
                       onClick={() => handleFunnels(option)}
+                      className="rounded-full border border-neutral-700 px-4 py-2 text-sm text-neutral-200 transition-colors hover:border-pink-500 hover:text-white"
+                    >
+                      {option}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {step === "origem" && !typing && (
+                <div className="flex flex-wrap gap-2">
+                  {ORIGEM_OPTIONS.map((option) => (
+                    <button
+                      key={option}
+                      onClick={() => handleOrigem(option)}
                       className="rounded-full border border-neutral-700 px-4 py-2 text-sm text-neutral-200 transition-colors hover:border-pink-500 hover:text-white"
                     >
                       {option}

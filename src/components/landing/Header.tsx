@@ -2,6 +2,7 @@ import { useState } from "react"
 import { Link } from "wouter"
 import { Menu, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { trackEvent } from "@/lib/tracking"
 
 const NAV_LINKS = [
   { label: "Como funciona", href: "#how" },
@@ -49,7 +50,11 @@ export default function Header() {
             </Button>
           </Link>
           <Link href="/cadastro">
-            <Button size="sm" className="rounded-full">
+            <Button
+              size="sm"
+              className="rounded-full"
+              onClick={() => trackEvent("cta_click", "/", "header_quero_vender")}
+            >
               Quero vender com a UltraBio
             </Button>
           </Link>

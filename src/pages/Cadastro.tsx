@@ -1,10 +1,21 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useLocation, useSearch, Link } from "wouter"
 import { Check, ChevronLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { createSignup } from "@/lib/leads"
+import { trackEvent } from "@/lib/tracking"
 import { cn } from "@/lib/utils"
+
+const ORIGEM_OPTIONS = [
+  "Indicação de um amigo",
+  "Instagram",
+  "YouTube",
+  "Google",
+  "Facebook",
+  "LinkedIn",
+  "Outros",
+]
 
 const PLANS = [
   {
@@ -66,10 +77,15 @@ export default function Cadastro() {
   const [contact, setContact] = useState(params.get("contact") ?? "")
   const [documentType, setDocumentType] = useState<"cpf" | "cnpj">("cpf")
   const [documentNumber, setDocumentNumber] = useState("")
+  const [origem, setOrigem] = useState("")
   const [planConfirmed, setPlanConfirmed] = useState(false)
   const [contactConsent, setContactConsent] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    void trackEvent("signup_started", "/cadastro")
+  }, [])
 
   const plan = PLANS.find((p) => p.slug === planSlug) ?? PLANS[1]
   const hasCoupon = Boolean(coupon) && billing === "yearly"
@@ -81,6 +97,7 @@ export default function Cadastro() {
     email.trim() &&
     contact.trim() &&
     documentNumber.trim() &&
+    origem &&
     planConfirmed &&
     contactConsent
 
@@ -101,7 +118,9 @@ export default function Cadastro() {
         plan: plan.slug,
         billingCycle: billing,
         coupon: hasCoupon ? coupon ?? undefined : undefined,
+        origem,
       })
+      void trackEvent("signup_completed", "/cadastro")
       setLocation(`/checkout?signup=${signupId}`)
     } catch (err) {
       console.error("Falha ao criar cadastro:", err)
@@ -342,6 +361,25 @@ export default function Cadastro() {
                 onChange={(e) => setDocumentNumber(e.target.value)}
                 required
               />
+
+              <div>
+                <label className="mb-1 block text-xs text-neutral-500">
+                  Como você conheceu a UltraBio?
+                </label>
+                <select
+                  value={origem}
+                  onChange={(e) => setOrigem(e.target.value)}
+                  required
+                  className="w-full rounded-full border border-neutral-700 bg-neutral-800 px-4 py-2 text-sm text-white"
+                >
+                  <option value="">Selecione uma opção</option>
+                  {ORIGEM_OPTIONS.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
               <label className="flex items-start gap-2 pt-2 text-sm text-neutral-300">
                 <input

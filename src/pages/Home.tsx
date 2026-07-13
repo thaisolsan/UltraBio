@@ -1,3 +1,4 @@
+import { useEffect } from "react"
 import Header from "@/components/landing/Header"
 import Hero from "@/components/landing/Hero"
 import LogoMarquee from "@/components/landing/LogoMarquee"
@@ -11,8 +12,13 @@ import TestimonialsGrid from "@/components/landing/TestimonialsGrid"
 import FAQ from "@/components/landing/FAQ"
 import CTABanner from "@/components/landing/CTABanner"
 import Footer from "@/components/landing/Footer"
+import { trackEvent } from "@/lib/tracking"
 
 export default function Home() {
+  useEffect(() => {
+    void trackEvent("page_view", "/")
+  }, [])
+
   return (
     <div className="min-h-screen bg-black">
       <Header />

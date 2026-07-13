@@ -1,8 +1,16 @@
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { Link } from "wouter"
 import { useAuth } from "@/lib/auth"
 import { supabase } from "@/lib/supabase"
 import { Button } from "@/components/ui/button"
+
+interface PendingAccount {
+  id: string
+  nome_negocio: string | null
+  plano: string | null
+  criado_em: string
+  email: string
+}
 
 interface AdminMetrics {
   total_accounts: number
@@ -16,9 +24,20 @@ interface AdminMetrics {
   demo_leads_total: number
   demo_leads_clicked: number
   demo_leads_by_niche: Record<string, number>
+  demo_leads_by_origem: Record<string, number>
   signups_total: number
   signups_by_plan: Record<string, number>
   signups_by_status: Record<string, number>
+  signups_by_origem: Record<string, number>
+  site_page_views: number
+  site_unique_sessions: number
+  site_demo_started: number
+  site_demo_cta_clicked: number
+  site_signup_started: number
+  site_signup_completed: number
+  top_cta_clicks: Record<string, number>
+  site_events_by_utm_source: Record<string, number>
+  pending_approval_accounts: PendingAccount[]
   recent_signups: {
     name: string
     email: string
@@ -26,6 +45,7 @@ interface AdminMetrics {
     billing_cycle: string
     coupon: string | null
     status: string
+    origem: string | null
     created_at: string
   }[]
   recent_accounts: {
@@ -89,13 +109,9 @@ export default function Admin() {
   const [metrics, setMetrics] = useState<AdminMetrics | null>(null)
   const [loading, setLoading] = useState(true)
   const [forbidden, setForbidden] = useState(false)
+  const [approving, setApproving] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (authLoading) return
-    if (!user) {
-      setLoading(false)
-      return
-    }
+  const load = useCallback(() => {
     supabase.rpc("admin_get_metrics").then(({ data, error }) => {
       if (error) {
         setForbidden(true)
@@ -104,7 +120,27 @@ export default function Admin() {
       }
       setLoading(false)
     })
-  }, [user, authLoading])
+  }, [])
+
+  useEffect(() => {
+    if (authLoading) return
+    if (!user) {
+      setLoading(false)
+      return
+    }
+    load()
+  }, [user, authLoading, load])
+
+  const handleApprove = async (accountId: string) => {
+    setApproving(accountId)
+    const { error } = await supabase.rpc("admin_approve_account", {
+      p_account_id: accountId,
+      p_approved: true,
+    })
+    if (error) console.error("Falha ao aprovar conta:", error)
+    setApproving(null)
+    load()
+  }
 
   if (authLoading || loading) {
     return (
@@ -150,6 +186,11 @@ export default function Admin() {
       ? Math.round((metrics.total_accounts / metrics.signups_total) * 100)
       : 0
 
+  const siteToDemoRate =
+    metrics.site_unique_sessions > 0
+      ? Math.round((metrics.site_demo_started / metrics.site_unique_sessions) * 100)
+      : 0
+
   return (
     <div className="min-h-screen bg-black px-4 py-10 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl">
@@ -162,12 +203,63 @@ export default function Admin() {
           </Button>
         </div>
 
+        {metrics.pending_approval_accounts.length > 0 && (
+          <div className="mt-8 rounded-2xl border border-pink-500/30 bg-neutral-900 p-4">
+            <p className="mb-3 text-sm font-medium text-white">
+              Aguardando aprovação de acesso ({metrics.pending_approval_accounts.length})
+            </p>
+            <div className="space-y-2">
+              {metrics.pending_approval_accounts.map((p) => (
+                <div
+                  key={p.id}
+                  className="flex items-center justify-between rounded-xl border border-neutral-800 bg-neutral-950 p-3 text-xs"
+                >
+                  <div>
+                    <p className="text-neutral-200">
+                      {p.nome_negocio || "Sem nome"} · {p.email}
+                    </p>
+                    <p className="text-neutral-500">
+                      {p.plano ?? "sem plano"} ·{" "}
+                      {new Date(p.criado_em).toLocaleDateString("pt-BR")}
+                    </p>
+                  </div>
+                  <Button
+                    size="sm"
+                    className="rounded-full"
+                    disabled={approving === p.id}
+                    onClick={() => handleApprove(p.id)}
+                  >
+                    {approving === p.id ? "Aprovando..." : "Aprovar acesso"}
+                  </Button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div className="mt-8">
           <p className="mb-3 text-sm font-medium text-neutral-400">
-            Funil de aquisição
+            Funil completo do site
+          </p>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+            <Card label="Visitas (sessões)" value={metrics.site_unique_sessions} />
+            <Card label="Page views" value={metrics.site_page_views} />
+            <Card
+              label="Iniciaram o demo"
+              value={`${metrics.site_demo_started} (${siteToDemoRate}%)`}
+            />
+            <Card label="Clicaram assinar no demo" value={metrics.site_demo_cta_clicked} />
+            <Card label="Iniciaram cadastro" value={metrics.site_signup_started} />
+            <Card label="Concluíram cadastro" value={metrics.site_signup_completed} />
+          </div>
+        </div>
+
+        <div className="mt-8">
+          <p className="mb-3 text-sm font-medium text-neutral-400">
+            Funil de aquisição (dados de lead)
           </p>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            <Card label="Iniciaram o demo" value={metrics.demo_leads_total} />
+            <Card label="Demo com dados capturados" value={metrics.demo_leads_total} />
             <Card
               label="Clicaram em assinar"
               value={`${metrics.demo_leads_clicked} (${demoConversion}%)`}
@@ -213,6 +305,33 @@ export default function Admin() {
           />
         </div>
 
+        <div className="mt-8">
+          <p className="mb-3 text-sm font-medium text-neutral-400">
+            De onde vêm os leads
+          </p>
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <Breakdown
+              title="Origem — demo"
+              data={metrics.demo_leads_by_origem}
+            />
+            <Breakdown
+              title="Origem — cadastros"
+              data={metrics.signups_by_origem}
+            />
+            <Breakdown
+              title="UTM source (sessões)"
+              data={metrics.site_events_by_utm_source}
+            />
+          </div>
+        </div>
+
+        <div className="mt-8">
+          <Breakdown
+            title="Botões mais clicados no site"
+            data={metrics.top_cta_clicks}
+          />
+        </div>
+
         <div className="mt-8 grid gap-4 lg:grid-cols-2">
           <div className="rounded-2xl border border-neutral-800 bg-neutral-900 p-4">
             <p className="mb-3 text-sm font-medium text-white">
@@ -232,6 +351,7 @@ export default function Admin() {
                       <p className="text-neutral-500">
                         {s.plan} · {s.billing_cycle}
                         {s.coupon ? ` · ${s.coupon}` : ""}
+                        {s.origem ? ` · ${s.origem}` : ""}
                       </p>
                     </div>
                     <span className="rounded-full bg-neutral-800 px-2 py-0.5 text-neutral-300">

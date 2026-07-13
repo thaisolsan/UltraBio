@@ -26,6 +26,7 @@ export interface Account {
   niche_id: string | null
   plano: string | null
   status_assinatura: string
+  acesso_liberado: boolean
   criado_em: string
 }
 

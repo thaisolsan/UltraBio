@@ -1,6 +1,7 @@
 import { Link } from "wouter"
 import { HeroGeometric } from "@/components/ui/shape-landing-hero"
 import { Button } from "@/components/ui/button"
+import { trackEvent } from "@/lib/tracking"
 
 export default function Hero() {
   return (
@@ -13,7 +14,11 @@ export default function Hero() {
       >
         <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link href="/cadastro">
-            <Button size="lg" className="rounded-full">
+            <Button
+              size="lg"
+              className="rounded-full"
+              onClick={() => trackEvent("cta_click", "/", "hero_quero_vender")}
+            >
               Quero vender com a UltraBio
             </Button>
           </Link>
@@ -21,11 +26,12 @@ export default function Hero() {
             variant="ghost"
             size="lg"
             className="rounded-full text-white hover:bg-white/10 hover:text-white"
-            onClick={() =>
+            onClick={() => {
+              trackEvent("cta_click", "/", "hero_ver_demonstracao")
               document
                 .querySelector("#demo")
                 ?.scrollIntoView({ behavior: "smooth" })
-            }
+            }}
           >
             Ver demonstração
           </Button>

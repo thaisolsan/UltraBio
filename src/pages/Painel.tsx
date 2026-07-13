@@ -78,6 +78,27 @@ export default function Painel() {
     )
   }
 
+  if (!account.acesso_liberado) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-black px-4 text-center">
+        <div className="bg-instagram-gradient flex h-14 w-14 items-center justify-center rounded-full">
+          <LogOut className="h-7 w-7 rotate-180 text-white" />
+        </div>
+        <h1 className="text-2xl font-medium text-white">
+          Aguardando aprovação
+        </h1>
+        <p className="max-w-sm text-neutral-400">
+          Sua conta foi criada, mas o acesso ao painel é liberado assim que a
+          equipe da UltraBio confirmar seu pagamento. Fique de olho no
+          WhatsApp!
+        </p>
+        <Button variant="ghost" onClick={handleLogout}>
+          Sair
+        </Button>
+      </div>
+    )
+  }
+
   if (!account.niche_id) {
     return (
       <NicheSelector
