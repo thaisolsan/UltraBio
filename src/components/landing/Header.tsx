@@ -43,9 +43,11 @@ export default function Header() {
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
-          <Button variant="ghost" size="sm">
-            Entrar
-          </Button>
+          <Link href="/login">
+            <Button variant="ghost" size="sm">
+              Entrar
+            </Button>
+          </Link>
           <Link href="/cadastro">
             <Button size="sm" className="rounded-full">
               Quero vender com a UltraBio
@@ -76,9 +78,11 @@ export default function Header() {
               </button>
             ))}
           </nav>
-          <Button variant="ghost" className="mt-4 w-full justify-center">
-            Entrar
-          </Button>
+          <Link href="/login">
+            <Button variant="ghost" className="mt-4 w-full justify-center">
+              Entrar
+            </Button>
+          </Link>
           <Link href="/cadastro">
             <Button className="mt-2 w-full justify-center rounded-full">
               Quero vender com a UltraBio
