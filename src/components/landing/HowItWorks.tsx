@@ -1,22 +1,23 @@
 const STEPS = [
   {
-    title: "Ask Your AI Agent Directly",
+    title: "Você escolhe seu nicho e cadastra o catálogo",
     description:
-      "Type your request in plain language — no commands, no learning curve.",
+      "Produtos, serviços, mentorias ou conteúdos — com os campos certos pra sua área, já pré-configurados.",
   },
   {
-    title: "Let SkyAgent Process It",
+    title: "O cliente conversa, sem sentir que é um formulário",
     description:
-      "Your agent parses context, cross-references your tools, and plans the task.",
+      "3 a 5 perguntas rápidas e fluidas, sem numeração de etapa, sem barra de progresso.",
   },
   {
-    title: "Receive Instant, Actionable Results",
-    description: "Get a clear answer or a completed task, ready to use.",
+    title: "A IA cruza tudo e recomenda",
+    description:
+      "Analisa as respostas, atravessa seu catálogo e revela o item exato — com motivo e CTA direto.",
   },
   {
-    title: "Continuous Improvement",
+    title: "Você acompanha tudo numa dashboard só",
     description:
-      "SkyAgent learns from every interaction to get sharper over time.",
+      "Leads, analytics e insights automáticos, sem precisar abrir um CRM separado.",
   },
 ]
 
@@ -26,11 +27,11 @@ export default function HowItWorks() {
       <div className="mx-auto max-w-6xl">
         <div className="text-center">
           <h2 className="text-3xl font-medium tracking-tight text-neutral-900 sm:text-4xl">
-            Simple. Seamless. Smart.
+            Quatro passos. Uma máquina de conversão.
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-neutral-500">
-            Discover how SkyAgent transforms your commands into action in four
-            easy steps.
+            Do cadastro do catálogo até o lead capturado, sem fricção em nenhuma
+            etapa.
           </p>
         </div>
 

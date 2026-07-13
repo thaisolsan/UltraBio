@@ -1,0 +1,33 @@
+import Header from "@/components/landing/Header"
+import Hero from "@/components/landing/Hero"
+import LogoMarquee from "@/components/landing/LogoMarquee"
+import Features from "@/components/landing/Features"
+import Testimonial from "@/components/landing/Testimonial"
+import HowItWorks from "@/components/landing/HowItWorks"
+import Niches from "@/components/landing/Niches"
+import Pricing from "@/components/landing/Pricing"
+import TestimonialsGrid from "@/components/landing/TestimonialsGrid"
+import FAQ from "@/components/landing/FAQ"
+import CTABanner from "@/components/landing/CTABanner"
+import Footer from "@/components/landing/Footer"
+
+export default function Home() {
+  return (
+    <div className="min-h-screen bg-white">
+      <Header />
+      <main>
+        <Hero />
+        <LogoMarquee />
+        <Features />
+        <Testimonial />
+        <HowItWorks />
+        <Niches />
+        <Pricing />
+        <TestimonialsGrid />
+        <FAQ />
+        <CTABanner />
+      </main>
+      <Footer />
+    </div>
+  )
+}

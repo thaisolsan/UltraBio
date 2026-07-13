@@ -1,19 +1,19 @@
-const LOGOS = [
-  "OpenAI",
-  "Retool",
-  "Stripe",
-  "Wise",
-  "Loom",
-  "Medium",
-  "Cash App",
-  "Linear",
+const NICHES = [
+  "Advocacia",
+  "Nutrição",
+  "Criador de Conteúdo",
+  "Empreendedorismo Digital",
+  "Design",
+  "Personal Trainer",
+  "Terapia",
+  "Fotografia",
 ]
 
 export default function LogoMarquee() {
   return (
     <section className="border-y border-neutral-200 bg-white py-12">
       <p className="text-center text-xs font-medium uppercase tracking-wide text-neutral-400">
-        Trusted by fast-growing startups
+        Um template de nicho pronto pra cada área
       </p>
 
       <div
@@ -26,12 +26,12 @@ export default function LogoMarquee() {
             className="flex shrink-0 animate-marquee items-center [gap:var(--gap)] group-hover:[animation-play-state:paused]"
             aria-hidden={dupe === 1}
           >
-            {LOGOS.map((logo) => (
+            {NICHES.map((niche) => (
               <span
-                key={logo}
+                key={niche}
                 className="whitespace-nowrap text-lg font-semibold text-neutral-300"
               >
-                {logo}
+                {niche}
               </span>
             ))}
           </div>

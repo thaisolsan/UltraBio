@@ -5,46 +5,48 @@ import { cn } from "@/lib/utils"
 
 const PLANS = [
   {
-    name: "Free",
-    priceMonthly: 0,
-    priceYearly: 0,
-    description: "Perfect for individual users",
-    cta: "Start Free",
+    name: "Starter",
+    priceMonthly: 67,
+    priceYearly: 56,
+    promo: "1º mês por R$29,90",
+    description: "Sua presença pronta pra vender",
+    cta: "Começar com Starter",
     highlighted: false,
-    features: ["Custom domain", "SEO-optimizations"],
-  },
-  {
-    name: "Startup",
-    priceMonthly: 12,
-    priceYearly: 10,
-    description: "Ideal for professionals and small teams",
-    cta: "Upgrade to Pro",
-    highlighted: true,
-    badge: "Popular",
     features: [
-      "Custom domain",
-      "SEO-optimizations",
-      "Auto-generated API docs",
-      "Built-in components library",
-      "E-commerce integration",
-      "User authentication system",
-      "Multi-language support",
-      "Real-time collaboration tools",
+      "Bio profissional + vitrine de produtos",
+      "Catálogo (até 10 itens)",
+      "Concierge com IA",
+      "Dashboard básica (leads + analytics essencial)",
     ],
   },
   {
-    name: "Enterprise",
-    priceMonthly: 24,
-    priceYearly: 20,
-    description: "Best for large teams and enterprise-level organizations",
-    cta: "Contact Sales",
+    name: "Pro",
+    priceMonthly: 97,
+    priceYearly: 81,
+    description: "A IA que vende por você, 24h por dia",
+    cta: "Começar com Pro",
+    highlighted: true,
+    badge: "Mais escolhido",
+    features: [
+      "Tudo do Starter",
+      "Catálogo ilimitado",
+      "Insights avançados de público",
+      "Exportação de leads",
+      "Domínio customizado",
+    ],
+  },
+  {
+    name: "Elite",
+    priceMonthly: 147,
+    priceYearly: 122,
+    description: "Seu negócio rodando no automático",
+    cta: "Começar com Elite",
     highlighted: false,
     features: [
-      "Custom domain",
-      "SEO-optimizations",
-      "Auto-generated API docs",
-      "Built-in components library",
-      "Real-time collaboration tools",
+      "Tudo do Pro",
+      "Múltiplos concierges (funis por campanha/produto)",
+      "Integrações (webhook, Zapier, n8n, WhatsApp API oficial)",
+      "Suporte prioritário",
     ],
   },
 ]
@@ -57,11 +59,12 @@ export default function Pricing() {
       <div className="mx-auto max-w-6xl">
         <div className="text-center">
           <h2 className="text-3xl font-medium tracking-tight text-neutral-900 sm:text-4xl">
-            Pricing that scales with you
+            Um investimento no seu tempo e faturamento
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-neutral-500">
-            Whichever plan you pick, it's free until you love your docs. That's
-            our promise.
+            Comece simples e suba de plano conforme vende mais. Cada nível
+            inclui tudo do anterior. Garantia incondicional de 7 dias em
+            qualquer plano.
           </p>
         </div>
 
@@ -72,7 +75,7 @@ export default function Pricing() {
               !yearly ? "font-medium text-neutral-900" : "text-neutral-400"
             )}
           >
-            Monthly
+            Mensal
           </span>
           <button
             role="switch"
@@ -96,10 +99,10 @@ export default function Pricing() {
               yearly ? "font-medium text-neutral-900" : "text-neutral-400"
             )}
           >
-            Yearly
+            Anual
           </span>
           <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">
-            -20%
+            -15%
           </span>
         </div>
 
@@ -122,11 +125,16 @@ export default function Pricing() {
               <p className="mt-1 text-sm text-neutral-500">{plan.description}</p>
 
               <p className="mt-6 text-4xl font-medium text-neutral-900">
-                ${yearly ? plan.priceYearly : plan.priceMonthly}
+                R${yearly ? plan.priceYearly : plan.priceMonthly}
                 <span className="text-base font-normal text-neutral-400">
-                  /month
+                  /mês
                 </span>
               </p>
+              {plan.promo && !yearly && (
+                <p className="mt-1 text-xs font-medium text-blue-600">
+                  {plan.promo}
+                </p>
+              )}
 
               <ul className="mt-8 flex-1 space-y-3">
                 {plan.features.map((feature) => (

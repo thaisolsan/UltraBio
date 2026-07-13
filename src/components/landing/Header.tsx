@@ -3,10 +3,9 @@ import { Menu, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 const NAV_LINKS = [
-  { label: "Home", href: "#top" },
-  { label: "How it Works", href: "#how" },
-  { label: "Features", href: "#features" },
-  { label: "Pricing", href: "#pricing" },
+  { label: "Como funciona", href: "#how" },
+  { label: "Nichos", href: "#niches" },
+  { label: "Planos", href: "#pricing" },
 ]
 
 export default function Header() {
@@ -22,9 +21,11 @@ export default function Header() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <a href="#top" className="flex items-center gap-2">
           <span className="flex h-7 w-7 items-center justify-center rounded-md bg-blue-600 text-sm font-bold text-white">
-            S
+            L
           </span>
-          <span className="text-base font-semibold tracking-tight">SkyAgent</span>
+          <span className="text-base font-semibold tracking-tight">
+            Linkbio IA
+          </span>
         </a>
 
         <nav className="hidden items-center gap-8 md:flex">
@@ -40,11 +41,14 @@ export default function Header() {
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
+          <Button variant="ghost" size="sm">
+            Entrar
+          </Button>
           <Button
             size="sm"
             className="rounded-full bg-blue-600 text-white hover:bg-blue-700"
           >
-            Try for free
+            Criar minha bio
           </Button>
         </div>
 
@@ -71,8 +75,11 @@ export default function Header() {
               </button>
             ))}
           </nav>
-          <Button className="mt-4 w-full justify-center rounded-full bg-blue-600 text-white hover:bg-blue-700">
-            Try for free
+          <Button variant="ghost" className="mt-4 w-full justify-center">
+            Entrar
+          </Button>
+          <Button className="mt-2 w-full justify-center rounded-full bg-blue-600 text-white hover:bg-blue-700">
+            Criar minha bio
           </Button>
         </div>
       )}

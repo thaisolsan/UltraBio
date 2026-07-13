@@ -3,34 +3,34 @@ import { ChevronDown } from "lucide-react"
 
 const FAQS = [
   {
-    question: "What is an AI Agent?",
+    question: "O visitante sente que está respondendo um formulário?",
     answer:
-      "An AI Agent is a software assistant that understands natural language requests and takes action on your behalf — scheduling, research, reporting, and more.",
+      "Não é esse o objetivo. Sem numeração de pergunta, sem barra de progresso, com linguagem de conversa — a recomendação aparece como conclusão natural, não como resposta de um sistema.",
   },
   {
-    question: "How does SkyAgent work?",
+    question: "Como funciona a recomendação da IA?",
     answer:
-      "You describe what you need in plain language. SkyAgent parses the request, connects to your tools, and returns a completed task or a clear answer.",
+      "O concierge coleta de 3 a 5 respostas rápidas, cruza com o seu catálogo e entrega 1 recomendação com o motivo em uma frase e um botão de compra ou redirecionamento direto.",
   },
   {
-    question: "How secure is my data?",
+    question: "Meu nicho não está na lista — o que acontece?",
     answer:
-      "All data is encrypted in transit and at rest. Access is scoped per workspace, and you control what tools SkyAgent can reach.",
+      "Você usa o template genérico (nível, objetivo, dor que resolve) e cadastra normalmente. Ninguém trava por falta de nicho específico.",
   },
   {
-    question: "Can I integrate my existing tools?",
+    question: "Preciso de um CRM separado para gerenciar os leads?",
     answer:
-      "Yes. SkyAgent connects to the tools you already use through native integrations and an open API.",
+      "Não. A dashboard unificada já reúne leads capturados, analytics de conversão e insights automáticos numa tela só.",
   },
   {
-    question: "Is there a free trial available?",
+    question: "Tem período de teste ou garantia?",
     answer:
-      "Yes — every plan starts free, and paid plans include a 30-day trial with no credit card required.",
+      "O plano Starter tem entrada promocional de R$29,90 no primeiro mês, e todo plano tem garantia incondicional de 7 dias — se não for pra você, devolvemos 100% sem burocracia.",
   },
   {
-    question: "How does SkyAgent save me time?",
+    question: "Dá pra ter agendamento integrado?",
     answer:
-      "By automating repetitive, mundane tasks and surfacing insights instantly, so your team can focus on higher-value work.",
+      "Ainda não nesta fase, mas o catálogo já foi desenhado prevendo isso — quando o agendamento entrar no roadmap, não vai exigir migrar seus dados.",
   },
 ]
 
@@ -40,11 +40,11 @@ export default function FAQ() {
       <div className="mx-auto max-w-3xl">
         <div className="text-center">
           <h2 className="text-3xl font-medium tracking-tight text-neutral-900 sm:text-4xl">
-            Frequently Asked Questions
+            Perguntas frequentes
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-neutral-500">
-            Answers to common questions about SkyAgent and its features. If you
-            have any other questions, don't hesitate to contact us.
+            Respostas às dúvidas mais comuns sobre o Linkbio IA. Se não achar a
+            sua aqui, é só chamar no suporte.
           </p>
         </div>
 

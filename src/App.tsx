@@ -1,11 +1,11 @@
 import { Route, Switch } from "wouter"
-import SkyAgent from "@/pages/SkyAgent"
+import Home from "@/pages/Home"
 import NotFound from "@/pages/NotFound"
 
 function App() {
   return (
     <Switch>
-      <Route path="/" component={SkyAgent} />
+      <Route path="/" component={Home} />
       <Route component={NotFound} />
     </Switch>
   )

@@ -1,15 +1,15 @@
 const COLUMNS = [
   {
-    title: "Company",
-    links: ["About", "Contact", "Blog", "Story"],
+    title: "Produto",
+    links: ["Como funciona", "Nichos", "Planos"],
   },
   {
-    title: "Products",
-    links: ["Company", "Product", "Press", "More"],
+    title: "Empresa",
+    links: ["Sobre", "Blog", "Contato"],
   },
   {
-    title: "Resources",
-    links: ["Press", "Careers", "Newsletters", "More"],
+    title: "Suporte",
+    links: ["Central de ajuda", "WhatsApp", "E-mail"],
   },
 ]
 
@@ -21,15 +21,15 @@ export default function Footer() {
           <div className="lg:col-span-1">
             <div className="flex items-center gap-2">
               <span className="flex h-7 w-7 items-center justify-center rounded-md bg-blue-600 text-sm font-bold text-white">
-                S
+                L
               </span>
               <span className="text-base font-semibold text-neutral-900">
-                SkyAgent
+                Linkbio IA
               </span>
             </div>
             <p className="mt-3 text-sm text-neutral-500">
-              AI assistant designed to streamline your digital workflows and
-              handle mundane tasks, so you can focus on what truly matters.
+              O link na bio que entende seu cliente e recomenda o produto
+              certo — com concierge de IA e catálogo adaptado ao seu nicho.
             </p>
           </div>
 
@@ -55,7 +55,8 @@ export default function Footer() {
         </div>
 
         <div className="mt-12 border-t border-neutral-200 pt-8 text-center text-xs text-neutral-400">
-          © 2026 SkyAgent. Todos os direitos reservados.
+          © 2026 Linkbio IA. Garantia incondicional de 7 dias. Todos os
+          direitos reservados.
         </div>
       </div>
     </footer>
