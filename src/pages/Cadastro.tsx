@@ -64,6 +64,10 @@ export default function Cadastro() {
   const [name, setName] = useState(params.get("name") ?? "")
   const [email, setEmail] = useState("")
   const [contact, setContact] = useState(params.get("contact") ?? "")
+  const [documentType, setDocumentType] = useState<"cpf" | "cnpj">("cpf")
+  const [documentNumber, setDocumentNumber] = useState("")
+  const [planConfirmed, setPlanConfirmed] = useState(false)
+  const [contactConsent, setContactConsent] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -72,9 +76,17 @@ export default function Cadastro() {
   const basePrice = billing === "yearly" ? plan.priceYearly : plan.priceMonthly
   const finalPrice = hasCoupon ? Math.round(basePrice * 0.95) : basePrice
 
+  const canSubmit =
+    name.trim() &&
+    email.trim() &&
+    contact.trim() &&
+    documentNumber.trim() &&
+    planConfirmed &&
+    contactConsent
+
   const handleFinish = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!name.trim() || !email.trim() || !contact.trim()) return
+    if (!canSubmit) return
 
     setSubmitting(true)
     setError(null)
@@ -83,6 +95,9 @@ export default function Cadastro() {
         name: name.trim(),
         email: email.trim(),
         contact: contact.trim(),
+        documentType,
+        documentNumber: documentNumber.trim(),
+        contactConsent,
         plan: plan.slug,
         billingCycle: billing,
         coupon: hasCoupon ? coupon ?? undefined : undefined,
@@ -295,12 +310,68 @@ export default function Cadastro() {
                 required
               />
 
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setDocumentType("cpf")}
+                  className={cn(
+                    "rounded-full px-4 py-2 text-sm font-medium transition-colors",
+                    documentType === "cpf"
+                      ? "bg-instagram-gradient text-white"
+                      : "border border-neutral-700 text-neutral-400"
+                  )}
+                >
+                  Pessoa física (CPF)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDocumentType("cnpj")}
+                  className={cn(
+                    "rounded-full px-4 py-2 text-sm font-medium transition-colors",
+                    documentType === "cnpj"
+                      ? "bg-instagram-gradient text-white"
+                      : "border border-neutral-700 text-neutral-400"
+                  )}
+                >
+                  Pessoa jurídica (CNPJ)
+                </button>
+              </div>
+              <Input
+                placeholder={documentType === "cpf" ? "CPF" : "CNPJ"}
+                value={documentNumber}
+                onChange={(e) => setDocumentNumber(e.target.value)}
+                required
+              />
+
+              <label className="flex items-start gap-2 pt-2 text-sm text-neutral-300">
+                <input
+                  type="checkbox"
+                  checked={planConfirmed}
+                  onChange={(e) => setPlanConfirmed(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-pink-500"
+                  required
+                />
+                Confirmo que quero assinar o plano <strong className="text-white">{plan.name}</strong> ({billing === "yearly" ? "anual" : "mensal"})
+              </label>
+
+              <label className="flex items-start gap-2 text-sm text-neutral-300">
+                <input
+                  type="checkbox"
+                  checked={contactConsent}
+                  onChange={(e) => setContactConsent(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-pink-500"
+                  required
+                />
+                Aceito que a equipe da UltraBio entre em contato pelo WhatsApp
+                ou e-mail para confirmar meu plano
+              </label>
+
               {error && <p className="text-sm text-red-400">{error}</p>}
 
               <Button
                 type="submit"
                 size="lg"
-                disabled={submitting}
+                disabled={submitting || !canSubmit}
                 className="w-full rounded-full"
               >
                 {submitting ? "Salvando..." : "Finalizar"}

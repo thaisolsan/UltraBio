@@ -84,6 +84,9 @@ export interface SignupInput {
   name: string
   email: string
   contact: string
+  documentType: "cpf" | "cnpj"
+  documentNumber: string
+  contactConsent: boolean
   plan: string
   billingCycle: string
   coupon?: string
@@ -95,6 +98,9 @@ export async function createSignup(input: SignupInput) {
     p_name: input.name,
     p_email: input.email,
     p_contact: input.contact,
+    p_document_type: input.documentType,
+    p_document_number: input.documentNumber,
+    p_contact_consent: input.contactConsent,
     p_plan: input.plan,
     p_billing_cycle: input.billingCycle,
     p_coupon: input.coupon ?? null,
