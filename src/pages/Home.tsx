@@ -4,6 +4,7 @@ import LogoMarquee from "@/components/landing/LogoMarquee"
 import Features from "@/components/landing/Features"
 import Testimonial from "@/components/landing/Testimonial"
 import HowItWorks from "@/components/landing/HowItWorks"
+import ConciergeDemo from "@/components/landing/ConciergeDemo"
 import Niches from "@/components/landing/Niches"
 import Pricing from "@/components/landing/Pricing"
 import TestimonialsGrid from "@/components/landing/TestimonialsGrid"
@@ -13,7 +14,7 @@ import Footer from "@/components/landing/Footer"
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-black">
       <Header />
       <main>
         <Hero />
@@ -21,6 +22,7 @@ export default function Home() {
         <Features />
         <Testimonial />
         <HowItWorks />
+        <ConciergeDemo />
         <Niches />
         <Pricing />
         <TestimonialsGrid />

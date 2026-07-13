@@ -15,19 +15,19 @@ const COLUMNS = [
 
 export default function Footer() {
   return (
-    <footer className="border-t border-neutral-200 bg-white px-4 py-16 sm:px-6 lg:px-8">
+    <footer className="border-t border-white/10 bg-black px-4 py-16 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-1">
             <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-blue-600 text-sm font-bold text-white">
-                L
+              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-instagram-gradient text-sm font-bold text-white">
+                U
               </span>
-              <span className="text-base font-semibold text-neutral-900">
-                Linkbio IA
+              <span className="text-base font-semibold text-white">
+                UltraBio
               </span>
             </div>
-            <p className="mt-3 text-sm text-neutral-500">
+            <p className="mt-3 text-sm text-neutral-400">
               O link na bio que entende seu cliente e recomenda o produto
               certo — com concierge de IA e catálogo adaptado ao seu nicho.
             </p>
@@ -35,7 +35,7 @@ export default function Footer() {
 
           {COLUMNS.map((col) => (
             <div key={col.title}>
-              <h3 className="text-sm font-medium text-neutral-900">
+              <h3 className="text-sm font-medium text-white">
                 {col.title}
               </h3>
               <ul className="mt-4 space-y-2 text-sm">
@@ -43,7 +43,7 @@ export default function Footer() {
                   <li key={link}>
                     <a
                       href="#"
-                      className="text-neutral-500 transition-colors hover:text-blue-600"
+                      className="text-neutral-400 transition-colors hover:text-pink-400"
                     >
                       {link}
                     </a>
@@ -54,8 +54,8 @@ export default function Footer() {
           ))}
         </div>
 
-        <div className="mt-12 border-t border-neutral-200 pt-8 text-center text-xs text-neutral-400">
-          © 2026 Linkbio IA. Garantia incondicional de 7 dias. Todos os
+        <div className="mt-12 border-t border-white/10 pt-8 text-center text-xs text-neutral-400">
+          © 2026 UltraBio. Garantia incondicional de 7 dias. Todos os
           direitos reservados.
         </div>
       </div>

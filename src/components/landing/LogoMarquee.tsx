@@ -11,8 +11,8 @@ const NICHES = [
 
 export default function LogoMarquee() {
   return (
-    <section className="border-y border-neutral-200 bg-white py-12">
-      <p className="text-center text-xs font-medium uppercase tracking-wide text-neutral-400">
+    <section className="border-y border-white/10 bg-black py-12">
+      <p className="text-center text-xs font-medium uppercase tracking-wide text-neutral-500">
         Um template de nicho pronto pra cada área
       </p>
 
@@ -29,7 +29,7 @@ export default function LogoMarquee() {
             {NICHES.map((niche) => (
               <span
                 key={niche}
-                className="whitespace-nowrap text-lg font-semibold text-neutral-300"
+                className="whitespace-nowrap text-lg font-semibold text-neutral-600"
               >
                 {niche}
               </span>

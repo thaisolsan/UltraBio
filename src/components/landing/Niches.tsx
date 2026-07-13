@@ -42,13 +42,13 @@ const NICHES = [
 
 export default function Niches() {
   return (
-    <section id="niches" className="px-4 py-24 sm:px-6 lg:px-8">
+    <section id="niches" className="bg-black px-4 py-24 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl">
         <div className="text-center">
-          <h2 className="text-3xl font-medium tracking-tight text-neutral-900 sm:text-4xl">
+          <h2 className="text-3xl font-medium tracking-tight text-white sm:text-4xl">
             Sua área já vem pré-configurada
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-neutral-500">
+          <p className="mx-auto mt-4 max-w-xl text-neutral-400">
             Escolha seu nicho no cadastro e o catálogo e as perguntas do
             concierge já chegam prontos — você só ajusta o que quiser.
           </p>
@@ -58,15 +58,15 @@ export default function Niches() {
           {NICHES.map((niche) => (
             <div
               key={niche.name}
-              className="rounded-2xl border border-neutral-200 bg-neutral-50 p-6"
+              className="rounded-2xl border border-white/10 bg-neutral-900 p-6"
             >
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-600/10">
-                <niche.icon className="h-6 w-6 text-blue-600" />
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-pink-500/10">
+                <niche.icon className="h-6 w-6 text-pink-400" />
               </div>
-              <h3 className="mt-4 font-medium text-neutral-900">
+              <h3 className="mt-4 font-medium text-white">
                 {niche.name}
               </h3>
-              <p className="mt-2 text-sm text-neutral-500">{niche.example}</p>
+              <p className="mt-2 text-sm text-neutral-400">{niche.example}</p>
             </div>
           ))}
         </div>

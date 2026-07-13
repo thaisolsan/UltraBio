@@ -5,15 +5,15 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold transition-colors duration-200 ease-out disabled:pointer-events-none disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-600 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold transition-colors duration-200 ease-out disabled:pointer-events-none disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:ring-pink-500 [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-neutral-900 text-white hover:bg-neutral-800",
+        default: "bg-instagram-gradient text-white hover:opacity-90",
         outline:
-          "bg-white text-neutral-900 border-2 border-neutral-900 hover:bg-neutral-900 hover:text-white",
-        ghost: "text-neutral-900 hover:bg-neutral-100",
-        link: "text-neutral-900 underline-offset-4 hover:underline",
+          "bg-transparent text-white border-2 border-neutral-700 hover:border-pink-500 hover:bg-white/5",
+        ghost: "text-white hover:bg-white/10",
+        link: "text-white underline-offset-4 hover:underline",
       },
       size: {
         default: "h-12 px-6 py-3 has-[>svg]:px-5",

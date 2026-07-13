@@ -1,10 +1,20 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 @theme {
   --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
 
+  --color-ig-purple: #833ab4;
+  --color-ig-pink: #e1306c;
+  --color-ig-orange: #f77737;
+  --color-ig-yellow: #fcaf45;
+
+  --color-sparkles-color: var(----sparkles-color);
+  --color-gradient-color: var(----gradient-color);
+
   --animate-marquee: marquee 30s linear infinite;
-  --animate-marquee-vertical: marquee-vertical 30s linear infinite;
+  --animate-marquee-vertical: marquee-vertical 40s linear infinite;
+  --animate-marquee-vertical-reverse: marquee-vertical-reverse 34s linear infinite;
 
   @keyframes marquee {
     from {
@@ -22,6 +32,19 @@
       transform: translateY(calc(-100% - var(--gap, 1rem)));
     }
   }
+  @keyframes marquee-vertical-reverse {
+    from {
+      transform: translateY(calc(-100% - var(--gap, 1rem)));
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+}
+
+:root {
+  --gradient-color: #e1306c;
+  --sparkles-color: #ffffff;
 }
 
 @layer base {
@@ -32,10 +55,31 @@
   body {
     margin: 0;
     font-family: var(--font-sans);
-    color: #171717;
-    background-color: #ffffff;
+    color: #f5f5f5;
+    background-color: #050505;
     -webkit-font-smoothing: antialiased;
   }
+}
+
+.text-instagram-gradient {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-ig-purple),
+    var(--color-ig-pink),
+    var(--color-ig-orange)
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.bg-instagram-gradient {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-ig-purple),
+    var(--color-ig-pink),
+    var(--color-ig-orange)
+  );
 }
 
 @media (prefers-reduced-motion: reduce) {

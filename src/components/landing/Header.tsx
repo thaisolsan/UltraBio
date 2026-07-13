@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 const NAV_LINKS = [
   { label: "Como funciona", href: "#how" },
   { label: "Nichos", href: "#niches" },
+  { label: "Demo", href: "#demo" },
   { label: "Planos", href: "#pricing" },
 ]
 
@@ -17,14 +18,14 @@ export default function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-neutral-200 bg-white/80 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-white/10 bg-black/70 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <a href="#top" className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-blue-600 text-sm font-bold text-white">
-            L
+          <span className="bg-instagram-gradient flex h-7 w-7 items-center justify-center rounded-md text-sm font-bold text-white">
+            U
           </span>
-          <span className="text-base font-semibold tracking-tight">
-            Linkbio IA
+          <span className="text-base font-semibold tracking-tight text-white">
+            UltraBio
           </span>
         </a>
 
@@ -33,7 +34,7 @@ export default function Header() {
             <button
               key={link.href}
               onClick={() => handleNavClick(link.href)}
-              className="text-sm text-neutral-600 transition-colors hover:text-neutral-950"
+              className="text-sm text-neutral-300 transition-colors hover:text-white"
             >
               {link.label}
             </button>
@@ -44,16 +45,13 @@ export default function Header() {
           <Button variant="ghost" size="sm">
             Entrar
           </Button>
-          <Button
-            size="sm"
-            className="rounded-full bg-blue-600 text-white hover:bg-blue-700"
-          >
+          <Button size="sm" className="rounded-full">
             Criar minha bio
           </Button>
         </div>
 
         <button
-          className="flex h-10 w-10 items-center justify-center md:hidden"
+          className="flex h-10 w-10 items-center justify-center text-white md:hidden"
           onClick={() => setOpen((v) => !v)}
           aria-label={open ? "Fechar menu" : "Abrir menu"}
           aria-expanded={open}
@@ -63,13 +61,13 @@ export default function Header() {
       </div>
 
       {open && (
-        <div className="border-t border-neutral-200 bg-white px-4 pb-6 pt-2 md:hidden">
+        <div className="border-t border-white/10 bg-black px-4 pb-6 pt-2 md:hidden">
           <nav className="flex flex-col gap-1">
             {NAV_LINKS.map((link) => (
               <button
                 key={link.href}
                 onClick={() => handleNavClick(link.href)}
-                className="rounded-md px-2 py-3 text-left text-base text-neutral-700 hover:bg-neutral-100"
+                className="rounded-md px-2 py-3 text-left text-base text-neutral-300 hover:bg-white/5"
               >
                 {link.label}
               </button>
@@ -78,7 +76,7 @@ export default function Header() {
           <Button variant="ghost" className="mt-4 w-full justify-center">
             Entrar
           </Button>
-          <Button className="mt-2 w-full justify-center rounded-full bg-blue-600 text-white hover:bg-blue-700">
+          <Button className="mt-2 w-full justify-center rounded-full">
             Criar minha bio
           </Button>
         </div>

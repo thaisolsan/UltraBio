@@ -36,28 +36,28 @@ const FAQS = [
 
 export default function FAQ() {
   return (
-    <section className="px-4 py-24 sm:px-6 lg:px-8">
+    <section className="bg-black px-4 py-24 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-3xl">
         <div className="text-center">
-          <h2 className="text-3xl font-medium tracking-tight text-neutral-900 sm:text-4xl">
+          <h2 className="text-3xl font-medium tracking-tight text-white sm:text-4xl">
             Perguntas frequentes
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-neutral-500">
-            Respostas às dúvidas mais comuns sobre o Linkbio IA. Se não achar a
+          <p className="mx-auto mt-4 max-w-xl text-neutral-400">
+            Respostas às dúvidas mais comuns sobre o UltraBio. Se não achar a
             sua aqui, é só chamar no suporte.
           </p>
         </div>
 
-        <Accordion.Root type="single" collapsible className="mt-10 divide-y divide-neutral-200 border-t border-b border-neutral-200">
+        <Accordion.Root type="single" collapsible className="mt-10 divide-y divide-white/10 border-t border-b border-white/10">
           {FAQS.map((faq) => (
             <Accordion.Item key={faq.question} value={faq.question}>
               <Accordion.Header>
-                <Accordion.Trigger className="group flex w-full items-center justify-between py-5 text-left text-sm font-medium text-neutral-900">
+                <Accordion.Trigger className="group flex w-full items-center justify-between py-5 text-left text-sm font-medium text-white">
                   {faq.question}
                   <ChevronDown className="h-4 w-4 shrink-0 text-neutral-400 transition-transform duration-200 group-data-[state=open]:rotate-180" />
                 </Accordion.Trigger>
               </Accordion.Header>
-              <Accordion.Content className="overflow-hidden text-sm text-neutral-500 data-[state=open]:animate-[fade-in_0.2s_ease-out] data-[state=closed]:hidden">
+              <Accordion.Content className="overflow-hidden text-sm text-neutral-400 data-[state=open]:animate-[fade-in_0.2s_ease-out] data-[state=closed]:hidden">
                 <p className="pb-5">{faq.answer}</p>
               </Accordion.Content>
             </Accordion.Item>
