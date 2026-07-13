@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react"
+import { useRef, useState } from "react"
 import { motion, type Variants } from "framer-motion"
+import { Link } from "wouter"
 import { Check } from "lucide-react"
 import NumberFlow from "@number-flow/react"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
@@ -11,6 +12,7 @@ import { cn } from "@/lib/utils"
 const PLANS = [
   {
     name: "Starter",
+    slug: "starter",
     priceMonthly: 67,
     priceYearly: 56,
     promo: "1º mês por R$29,90",
@@ -19,13 +21,13 @@ const PLANS = [
     popular: false,
     features: [
       "Bio profissional + vitrine de produtos",
-      "Catálogo (até 10 itens)",
+      "Catálogo (até 4 itens)",
       "Concierge com IA",
-      "Dashboard básica (leads + analytics essencial)",
     ],
   },
   {
     name: "Pro",
+    slug: "pro",
     priceMonthly: 97,
     priceYearly: 81,
     description: "A IA que vende por você, 24h por dia",
@@ -34,6 +36,7 @@ const PLANS = [
     features: [
       "Tudo do Starter",
       "Catálogo ilimitado",
+      "Dashboard premium (leads + analytics essencial)",
       "Insights avançados de público",
       "Exportação de leads",
       "Domínio customizado",
@@ -41,6 +44,7 @@ const PLANS = [
   },
   {
     name: "Elite",
+    slug: "elite",
     priceMonthly: 147,
     priceYearly: 122,
     description: "Seu negócio rodando no automático",
@@ -48,8 +52,8 @@ const PLANS = [
     popular: false,
     features: [
       "Tudo do Pro",
-      "Múltiplos concierges (funis por campanha/produto)",
-      "Integrações (webhook, Zapier, n8n, WhatsApp API oficial)",
+      "Múltiplos concierges (Instagram, LinkedIn, TikTok)",
+      "Integrações (Google Agenda, n8n, WhatsApp API oficial)",
       "Suporte prioritário",
     ],
   },
@@ -111,19 +115,7 @@ function PricingSwitch({ onSwitch }: { onSwitch: (value: string) => void }) {
 
 export default function Pricing() {
   const [isYearly, setIsYearly] = useState(false)
-  const [highlightedPlan, setHighlightedPlan] = useState<string | null>(null)
   const pricingRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const handleRecommend = (event: Event) => {
-      const detail = (event as CustomEvent<{ plan: string }>).detail
-      setIsYearly(true)
-      setHighlightedPlan(detail.plan)
-    }
-    window.addEventListener("ultrabio:recommend-plan", handleRecommend)
-    return () =>
-      window.removeEventListener("ultrabio:recommend-plan", handleRecommend)
-  }, [])
 
   const revealVariants: Variants = {
     visible: (i: number) => ({
@@ -202,99 +194,83 @@ export default function Pricing() {
       </article>
 
       <div className="relative z-10 mx-auto grid max-w-5xl gap-4 px-4 py-6 md:grid-cols-3">
-        {PLANS.map((plan, index) => (
-          <TimelineContent
-            key={plan.name}
-            as="div"
-            animationNum={2 + index}
-            timelineRef={pricingRef}
-            customVariants={revealVariants}
-          >
-            <Card
-              className={cn(
-                "relative h-full border-neutral-800 bg-gradient-to-b from-neutral-900 via-neutral-900 to-black",
-                plan.popular && "z-20 shadow-[0px_-13px_200px_0px_#e1306c40]",
-                highlightedPlan === plan.name &&
-                  "ring-2 ring-pink-400 shadow-[0px_-13px_200px_0px_#e1306c60]"
-              )}
+        {PLANS.map((plan, index) => {
+          const href = `/cadastro?plan=${plan.slug}&billing=${isYearly ? "yearly" : "monthly"}`
+
+          return (
+            <TimelineContent
+              key={plan.name}
+              as="div"
+              animationNum={2 + index}
+              timelineRef={pricingRef}
+              customVariants={revealVariants}
             >
-              {highlightedPlan === plan.name ? (
-                <span className="bg-instagram-gradient absolute -top-3 left-1/2 -translate-x-1/2 rounded-full px-3 py-1 text-xs font-semibold text-white">
-                  Recomendado pra você
-                </span>
-              ) : (
-                plan.popular && (
+              <Card
+                className={cn(
+                  "relative h-full border-neutral-800 bg-gradient-to-b from-neutral-900 via-neutral-900 to-black",
+                  plan.popular && "z-20 shadow-[0px_-13px_200px_0px_#e1306c40]"
+                )}
+              >
+                {plan.popular && (
                   <span className="bg-instagram-gradient absolute -top-3 left-1/2 -translate-x-1/2 rounded-full px-3 py-1 text-xs font-semibold text-white">
                     Mais escolhido
                   </span>
-                )
-              )}
+                )}
 
-              <CardHeader className="text-left">
-                <h3 className="mb-2 text-3xl text-white">{plan.name}</h3>
-                <div className="flex items-baseline">
-                  <NumberFlow
-                    format={{
-                      style: "currency",
-                      currency: "BRL",
-                      maximumFractionDigits: 0,
-                    }}
-                    value={
-                      isYearly
-                        ? highlightedPlan === plan.name
-                          ? Math.round(plan.priceYearly * 0.95)
-                          : plan.priceYearly
-                        : plan.priceMonthly
-                    }
-                    className="text-4xl font-semibold text-white"
-                  />
-                  <span className="ml-1 text-neutral-400">/mês</span>
-                </div>
-                {highlightedPlan === plan.name && isYearly ? (
-                  <p className="text-xs font-medium text-pink-400">
-                    Cupom DEMO5 aplicado (+5% OFF)
-                  </p>
-                ) : (
-                  plan.promo &&
-                  !isYearly && (
+                <CardHeader className="text-left">
+                  <h3 className="mb-2 text-3xl text-white">{plan.name}</h3>
+                  <div className="flex items-baseline">
+                    <NumberFlow
+                      format={{
+                        style: "currency",
+                        currency: "BRL",
+                        maximumFractionDigits: 0,
+                      }}
+                      value={isYearly ? plan.priceYearly : plan.priceMonthly}
+                      className="text-4xl font-semibold text-white"
+                    />
+                    <span className="ml-1 text-neutral-400">/mês</span>
+                  </div>
+                  {plan.promo && !isYearly && (
                     <p className="text-xs font-medium text-pink-400">
                       {plan.promo}
                     </p>
-                  )
-                )}
-                <p className="mb-4 text-sm text-neutral-400">
-                  {plan.description}
-                </p>
-              </CardHeader>
-
-              <CardContent className="pt-0">
-                <button
-                  className={cn(
-                    "mb-6 w-full rounded-xl p-4 text-lg font-medium text-white transition-transform hover:scale-[1.02]",
-                    plan.popular
-                      ? "bg-instagram-gradient shadow-lg shadow-pink-900/40"
-                      : "border border-neutral-700 bg-gradient-to-t from-neutral-950 to-neutral-700 shadow-lg shadow-black/40"
                   )}
-                >
-                  {plan.cta}
-                </button>
+                  <p className="mb-4 text-sm text-neutral-400">
+                    {plan.description}
+                  </p>
+                </CardHeader>
 
-                <div className="space-y-3 border-t border-neutral-800 pt-4">
-                  <ul className="space-y-2">
-                    {plan.features.map((feature) => (
-                      <li key={feature} className="flex items-start gap-2">
-                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-pink-400" />
-                        <span className="text-sm text-neutral-300">
-                          {feature}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </CardContent>
-            </Card>
-          </TimelineContent>
-        ))}
+                <CardContent className="pt-0">
+                  <Link
+                    href={href}
+                    className={cn(
+                      "mb-6 flex w-full items-center justify-center rounded-xl p-4 text-lg font-medium text-white transition-transform hover:scale-[1.02]",
+                      plan.popular
+                        ? "bg-instagram-gradient shadow-lg shadow-pink-900/40"
+                        : "border border-neutral-700 bg-gradient-to-t from-neutral-950 to-neutral-700 shadow-lg shadow-black/40"
+                    )}
+                  >
+                    {plan.cta}
+                  </Link>
+
+                  <div className="space-y-3 border-t border-neutral-800 pt-4">
+                    <ul className="space-y-2">
+                      {plan.features.map((feature) => (
+                        <li key={feature} className="flex items-start gap-2">
+                          <Check className="mt-0.5 h-4 w-4 shrink-0 text-pink-400" />
+                          <span className="text-sm text-neutral-300">
+                            {feature}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </CardContent>
+              </Card>
+            </TimelineContent>
+          )
+        })}
       </div>
     </section>
   )

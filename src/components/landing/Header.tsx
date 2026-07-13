@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { Link } from "wouter"
 import { Menu, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
@@ -45,9 +46,11 @@ export default function Header() {
           <Button variant="ghost" size="sm">
             Entrar
           </Button>
-          <Button size="sm" className="rounded-full">
-            Criar minha bio
-          </Button>
+          <Link href="/cadastro">
+            <Button size="sm" className="rounded-full">
+              Quero vender com a UltraBio
+            </Button>
+          </Link>
         </div>
 
         <button
@@ -76,9 +79,11 @@ export default function Header() {
           <Button variant="ghost" className="mt-4 w-full justify-center">
             Entrar
           </Button>
-          <Button className="mt-2 w-full justify-center rounded-full">
-            Criar minha bio
-          </Button>
+          <Link href="/cadastro">
+            <Button className="mt-2 w-full justify-center rounded-full">
+              Quero vender com a UltraBio
+            </Button>
+          </Link>
         </div>
       )}
     </header>

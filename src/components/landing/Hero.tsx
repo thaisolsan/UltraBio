@@ -1,3 +1,4 @@
+import { Link } from "wouter"
 import { HeroGeometric } from "@/components/ui/shape-landing-hero"
 import { Button } from "@/components/ui/button"
 
@@ -11,9 +12,11 @@ export default function Hero() {
         description="Sem quiz, sem cara de formulário: seu visitante conversa por segundos e recebe a recomendação certa do seu catálogo, com motivo e botão de compra direto."
       >
         <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Button size="lg" className="rounded-full">
-            Criar minha bio grátis
-          </Button>
+          <Link href="/cadastro">
+            <Button size="lg" className="rounded-full">
+              Quero vender com a UltraBio
+            </Button>
+          </Link>
           <Button
             variant="ghost"
             size="lg"

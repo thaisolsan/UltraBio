@@ -40,33 +40,36 @@ export function getAttribution(): Attribution {
   return attribution
 }
 
-export interface DemoLeadInput {
-  name: string
-  contact: string
-  niche: string
-  catalogSize: string
-  needsFunnels: boolean
-  recommendedPlan: string
-  billingCycle: string
+export interface DemoLeadPatch {
+  name?: string
+  contact?: string
+  instagram?: string
+  niche?: string
+  catalogSize?: string
+  needsFunnels?: boolean
+  recommendedPlan?: string
+  billingCycle?: string
 }
 
-export async function createDemoLead(input: DemoLeadInput) {
+/** Saves whatever fields are known so far. Safe to call repeatedly as the
+ * conversation progresses — only non-undefined fields overwrite the row. */
+export async function saveDemoProgress(patch: DemoLeadPatch) {
   const attribution = getAttribution()
-  const { error } = await supabase.from("demo_leads").insert({
-    session_id: getSessionId(),
-    name: input.name,
-    contact: input.contact,
-    niche: input.niche,
-    catalog_size: input.catalogSize,
-    needs_funnels: input.needsFunnels,
-    recommended_plan: input.recommendedPlan,
-    billing_cycle: input.billingCycle,
-    utm_source: attribution.utm_source,
-    utm_medium: attribution.utm_medium,
-    utm_campaign: attribution.utm_campaign,
-    referrer: attribution.referrer,
+  const { error } = await supabase.rpc("upsert_demo_lead", {
+    p_session_id: getSessionId(),
+    p_name: patch.name ?? null,
+    p_contact: patch.contact ?? null,
+    p_instagram: patch.instagram ?? null,
+    p_niche: patch.niche ?? null,
+    p_catalog_size: patch.catalogSize ?? null,
+    p_needs_funnels: patch.needsFunnels ?? null,
+    p_recommended_plan: patch.recommendedPlan ?? null,
+    p_billing_cycle: patch.billingCycle ?? null,
+    p_utm_source: attribution.utm_source,
+    p_utm_medium: attribution.utm_medium,
+    p_utm_campaign: attribution.utm_campaign,
+    p_referrer: attribution.referrer,
   })
-
   if (error) throw error
 }
 
@@ -75,4 +78,31 @@ export async function markDemoLeadClicked() {
     p_session_id: getSessionId(),
   })
   if (error) throw error
+}
+
+export interface SignupInput {
+  name: string
+  email: string
+  contact: string
+  plan: string
+  billingCycle: string
+  coupon?: string
+}
+
+export async function createSignup(input: SignupInput) {
+  const attribution = getAttribution()
+  const { data, error } = await supabase.rpc("create_signup", {
+    p_name: input.name,
+    p_email: input.email,
+    p_contact: input.contact,
+    p_plan: input.plan,
+    p_billing_cycle: input.billingCycle,
+    p_coupon: input.coupon ?? null,
+    p_utm_source: attribution.utm_source,
+    p_utm_medium: attribution.utm_medium,
+    p_utm_campaign: attribution.utm_campaign,
+    p_referrer: attribution.referrer,
+  })
+  if (error) throw error
+  return data as string
 }

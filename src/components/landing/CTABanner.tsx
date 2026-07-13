@@ -1,3 +1,4 @@
+import { Link } from "wouter"
 import { Button } from "@/components/ui/button"
 
 export default function CTABanner() {
@@ -9,12 +10,14 @@ export default function CTABanner() {
           <br />
           Comece a conduzir decisões.
         </h2>
-        <Button
-          size="lg"
-          className="mt-8 rounded-full bg-black text-white hover:bg-black/80"
-        >
-          Criar minha bio por R$29,90
-        </Button>
+        <Link href="/cadastro?plan=starter">
+          <Button
+            size="lg"
+            className="mt-8 rounded-full bg-black text-white hover:bg-black/80"
+          >
+            Quero vender com a UltraBio
+          </Button>
+        </Link>
         <p className="mt-4 text-sm text-white/80">
           Garantia incondicional de 7 dias, sem burocracia
         </p>
